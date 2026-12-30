@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=18">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -31,7 +31,9 @@
 <p class="hint" id="sstate" aria-live="polite"></p>
 <div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
 <div id="serie"></div>
-<div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Echten Buchrücken fotografieren</button></div>
+<div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Buchrücken fotografieren</button></div>
+<input type="file" id="sfile" accept="image/*" aria-label="Foto vom Buchrücken" hidden>
+<div id="sbox" hidden><p class="hint">Zieh den Rahmen an den Ecken genau um den Buchrücken.</p><div id="swrap"><canvas id="sphoto"></canvas><div id="sframe"><i data-c="lt"></i><i data-c="rt"></i><i data-c="lb"></i><i data-c="rb"></i></div></div><p class="hint">So steht er im Regal:</p><canvas id="sprev"></canvas><div class="row"><button type="button" id="sdrop">Foto verwerfen</button></div><p class="hint" id="smsg" aria-live="polite"></p></div>
 <div id="viewrow"><label for="ansicht">Dieses Buch zeigen als</label><select id="ansicht"><option value="">Wie alle anderen</option><option value="ruecken">Buchrücken</option><option value="schraeg">Schräg, mit Cover</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select></div>
 <div id="ausschnitt"><label>Bild auf dem Rücken: tippe im Cover auf eine Stelle ohne Schrift</label><div id="wahl"><img id="wimg" alt="Cover"><i id="rahmen"></i></div><label class="check"><input type="checkbox" id="ohne"> Ohne Bild, nur die Farben vom Cover</label></div>
 <div id="shelfrow"><label for="s">Regal</label><select id="s"></select></div>
@@ -62,7 +64,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 17</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 18</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -125,16 +127,42 @@ function spine(k,tag,z=1,W,H){const e=document.createElement(tag);e.className='b
 const onTab=b=>b.deko==='umbruch'?b.s==tab:tab<0||b.s==tab;
 function picture(src){const m=new Image();m.src=src;m.alt='';return m}
 function link(){$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
-function open(k){stopScan();$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
+function open(k){stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
  for(const f of FIELDS)$(f).value=k?k[f]||'':'';
- $('s').value=k?k.s:Math.max(tab,0);$('shoot').hidden=!k;$('viewrow').hidden=!k;$('mein').hidden=!k;stars=k&&k.st!=null&&k.st!==''?+k.st:null;$('fertig').value=k&&k.fertig||'';$('ausschnitt').hidden=!(k&&k.cover&&!k.spine);cx=k&&k.cx!=null?k.cx:CX;cy=k&&k.cy!=null?k.cy:CY;$('ohne').checked=!!(k&&k.ohne);if(k&&k.cover)$('wimg').src=k.cover;frame();$('nophoto').hidden=!(k&&k.spine);$('more').open=false;
+ $('s').value=k?k.s:Math.max(tab,0);$('viewrow').hidden=!k;$('mein').hidden=!k;stars=k&&k.st!=null&&k.st!==''?+k.st:null;$('fertig').value=k&&k.fertig||'';$('ausschnitt').hidden=!(k&&k.cover&&!k.spine);cx=k&&k.cx!=null?k.cx:CX;cy=k&&k.cy!=null?k.cy:CY;$('ohne').checked=!!(k&&k.ohne);if(k&&k.cover)$('wimg').src=k.cover;frame();$('nophoto').hidden=!(k&&k.spine);$('more').open=false;
  paint();mine();(!k&&tab<0?$('more').before($('shelfrow')):$('shelfslot').append($('shelfrow')));link();$('dlg').showModal();if(k){$('mein').focus({preventScroll:true});$('dlg').scrollTop=0}}
 const FIELDS=['t','a','isbn','p','pt','n','reihe','band','ansicht'];
 let cx=CX,cy=CY;const WF=.27,HF=.26,clamp=v=>Math.max(0,Math.min(1,v));
 function frame(){const r=$('rahmen').style;r.width=WF*100+'%';r.height=HF*100+'%';r.left=cx*(1-WF)+'%';r.top=cy*(1-HF)+'%';r.display=$('ohne').checked?'none':'block'}
 $('wahl').onclick=e=>{const b=$('wimg').getBoundingClientRect();cx=Math.round(clamp(((e.clientX-b.left)/b.width-WF/2)/(1-WF))*100);cy=Math.round(clamp(((e.clientY-b.top)/b.height-HF/2)/(1-HF))*100);$('ohne').checked=false;frame()};
 $('ohne').onchange=frame;
-$('shoot').onclick=()=>{$('kind').value='spine';$('more').open=true;$('file').click()};
+$('shoot').onclick=()=>$('sfile').click();
+// photo of one spine: drag the frame, the cut-out becomes the book on the shelf
+let shot=null,box=null,stimer=0,srun=0;
+function sreset(){shot=box=null;srun++;clearTimeout(stimer);$('sbox').hidden=true;$('smsg').textContent=''}
+$('sdrop').onclick=sreset;
+$('sfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.onload=()=>{const z=Math.min(1,1600/i.width,1600/i.height);let c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
+  sreset();shot=upright(c);const v=$('sphoto');v.width=shot.width;v.height=shot.height;v.getContext('2d').drawImage(shot,0,0);box=suggest(shot);$('sbox').hidden=false;sshow();sread();$('sbox').scrollIntoView({block:'start'})};
+ i.onerror=()=>{$('sbox').hidden=false;$('smsg').textContent='Dieses Bild lässt sich nicht lesen.'};i.src=URL.createObjectURL(f)};
+// first guess: the strongest upright edge left and right of the middle
+function suggest(c){const w=c.width,h=c.height,p=c.getContext('2d').getImageData(0,0,w,h).data,e=new Array(w).fill(0);
+ for(let y=Math.round(h*.2);y<h*.8;y+=3)for(let x=1;x<w;x++){const i=(y*w+x)*4;e[x]+=Math.min(60,Math.abs(p[i]-p[i-4])+Math.abs(p[i+1]-p[i-3])+Math.abs(p[i+2]-p[i-2]))}
+ const top=(a,b)=>{let k=Math.round(w*a);for(let x=k;x<w*b;x++)if(e[x]>e[k])k=x;return k/w};let l=top(.1,.47),r=top(.53,.9);if(r-l<.08||r-l>.6){l=.38;r=.62}return{l,r,t:.04,b:.96}}
+function scut(max){const x=box.l*shot.width,y=box.t*shot.height,w=(box.r-box.l)*shot.width,h=(box.b-box.t)*shot.height,z=Math.min(1,max/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*z));c.height=Math.max(1,Math.round(h*z));c.getContext('2d').drawImage(shot,x,y,w,h,0,0,c.width,c.height);enhance(c);return c}
+function sshow(){const f=$('sframe').style;f.left=box.l*100+'%';f.top=box.t*100+'%';f.width=(box.r-box.l)*100+'%';f.height=(box.b-box.t)*100+'%';const c=scut(600),v=$('sprev');v.width=c.width;v.height=c.height;v.getContext('2d').drawImage(c,0,0)}
+{let start=null;const f=$('sframe');
+ f.onpointerdown=e=>{start={x:e.clientX,y:e.clientY,c:e.target.dataset.c||'',...box};f.setPointerCapture(e.pointerId);e.preventDefault()};
+ f.ontouchmove=e=>e.preventDefault();
+ f.onpointermove=e=>{if(!start)return;const q=$('sphoto').getBoundingClientRect(),dx=(e.clientX-start.x)/q.width,dy=(e.clientY-start.y)/q.height,{c,l,r,t,b}=start;
+  if(!c){const x=Math.max(-l,Math.min(1-r,dx)),y=Math.max(-t,Math.min(1-b,dy));box={l:l+x,r:r+x,t:t+y,b:b+y}}
+  else box={l:c[0]==='l'?Math.max(0,Math.min(r-.03,l+dx)):l,r:c[0]==='r'?Math.min(1,Math.max(l+.03,r+dx)):r,t:c[1]==='t'?Math.max(0,Math.min(b-.1,t+dy)):t,b:c[1]==='b'?Math.min(1,Math.max(t+.1,b+dy)):b};
+  sshow()};
+ f.onpointerup=f.onpointercancel=()=>{if(start){start=null;sread()}}}
+// read title and author from the cut-out, without overwriting what was typed
+function sread(){const n=++srun;clearTimeout(stimer);if($('t').value&&!$('t').dataset.auto)return;stimer=setTimeout(async()=>{if(!shot||!$('dlg').open)return;$('smsg').textContent='Lese den Titel … (beim ersten Mal dauert es länger)';
+ try{const c=scut(1400),g=await guess(await words(0,c.width,0,c.height,c));if(n!==srun)return;
+  if(g&&(!$('t').value||$('t').dataset.auto)){$('t').value=g.t;$('t').dataset.auto=1;if(g.a&&(!$('a').value||$('a').dataset.auto)){$('a').value=g.a;$('a').dataset.auto=1}link()}
+  $('smsg').textContent=g?'Bitte Titel prüfen.':'Titel nicht erkannt, bitte eintippen.'}catch(e){if(n===srun)$('smsg').textContent='Texterkennung nicht erreichbar, bitte Titel eintippen.'}},700)}
 $('nophoto').onclick=()=>{delete cur.spine;delete cur.sw;$('nophoto').hidden=true;save();draw()};
 function cut(){const l=img.width*$('cl').value/100,r=img.width*$('cr').value/100,t=img.height*$('ct').value/100,b=img.height*$('cb').value/100,w=img.width-l-r,h=img.height-t-b,z=Math.min(1,600/h),c=$('cv');
  c.width=Math.round(w*z);c.height=Math.round(h*z);c.getContext('2d').drawImage(img,l,t,w,h,0,0,c.width,c.height);enhance(c)}
@@ -144,7 +172,7 @@ function enhance(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.he
 $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const z=Math.min(1,1600/i.width,1600/i.height),c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=upright(c);$('crop').hidden=false;cut();$('crop').scrollIntoView({block:'center'})};i.onerror=()=>{$('crop').hidden=true;alertText('Dieses Bild lässt sich nicht lesen.')};i.src=URL.createObjectURL(f)};
 function alertText(x){$('msg').textContent=x}
 for(const id of ['cl','cr','ct','cb'])$(id).oninput=cut;
-for(const id of ['t','a','isbn'])$(id).oninput=link;
+for(const id of ['t','a','isbn'])$(id).oninput=()=>{delete $(id).dataset.auto;link()};
 $('f').onsubmit=async e=>{e.preventDefault();const k=cur||{id:Date.now()},fresh=!cur,n=$('isbn').value.replace(/[^0-9]/g,'');
  if(!$('t').value.trim()&&check(n)){try{await dnb(n)}catch(x){}}
  if(!$('t').value.trim()){$('state').textContent='Bitte Titel oder eine bekannte ISBN eingeben.';return}
@@ -152,6 +180,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const k=cur||{id:Date.now()},fresh=
  if(!fresh){k.st=stars;k.fertig=$('fertig').value;if(String(k.s)==='0'&&before!=='0'&&!k.fertig)k.fertig=today()}
  if(hit&&!k.reihe){k.reihe=hit.reihe;k.band=hit.band}
  if(found)k.cover=found;if(!$('ausschnitt').hidden){k.cx=cx;k.cy=cy;k.ohne=$('ohne').checked}if(img){k[$('kind').value]=$('cv').toDataURL('image/jpeg',.82);if($('kind').value==='spine'){k.sr=$('cv').width/$('cv').height;k.sw=Math.min(60,Math.round(165*k.sr))}}
+ if(shot){const c=scut(600);k.spine=c.toDataURL('image/jpeg',.82);k.sr=c.width/c.height;k.sw=Math.min(60,Math.round(165*k.sr))}
  if(fresh){books.push(k);tidy(k)}if(tab>=0)tab=+k.s;save();$('dlg').close();draw();
  if(!k.cover){const u=await autoCover(k.t,k.a,n);if(u){k.cover=u;save();draw()}}fill(k)};
 $('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}books=books.filter(b=>b!==cur);save();$('dlg').close();draw()};
@@ -365,11 +394,11 @@ try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k o
 let ocr=null,ocrRun=0,timer=0;const seen=new Map();
 function library(){return ocr||(ocr=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=no;document.head.append(sc)})
  .then(async()=>{const w=await Tesseract.createWorker(['eng','deu']);return w}).catch(e=>{ocr=null;throw e}))}
-function turned(x0,x1,y0,h,dir,inv){const w=x1-x0,z=Math.min(4,1400/h),c=document.createElement('canvas');c.width=Math.round(h*z);c.height=Math.round(w*z);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(dir*Math.PI/2);x.drawImage(rimg,x0,y0,w,h,-w*z/2,-h*z/2,w*z,h*z);x.setTransform(1,0,0,1,0,0);
+function turned(x0,x1,y0,h,dir,inv,src){const w=x1-x0,z=Math.min(4,1400/h),c=document.createElement('canvas');c.width=Math.round(h*z);c.height=Math.round(w*z);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(dir*Math.PI/2);x.drawImage(src||rimg,x0,y0,w,h,-w*z/2,-h*z/2,w*z,h*z);x.setTransform(1,0,0,1,0,0);
  // grey, and dark letters on light ground (iOS has no canvas filter)
  const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=(p[i]*3+p[i+1]*6+p[i+2])/10;p[i]=p[i+1]=p[i+2]=g;sum+=g}
  if((sum/(p.length/4)<128)!==inv)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];x.putImageData(d,0,0);return c}
-async function words(x0,x1,y0,h){const w=await library();let best=[],top=0;let mode='';for(const [dir,inv,m] of [[-1,false,'11'],[1,false,'11'],[-1,false,'6'],[1,false,'6'],[-1,true,'6'],[1,true,'6']]){if(m!==mode)await w.setParameters({tessedit_pageseg_mode:mode=m});const {data}=await w.recognize(turned(x0,x1,y0,h,dir,inv)),l=(data.words||[]).map(x=>({t:x.text.replace(/[^\p{L}\p{N}'’&-]/gu,''),c:x.confidence})).filter(x=>x.t.length>1&&x.c>45),sum=l.reduce((n,x)=>n+x.c*x.t.length,0);if(sum>top){top=sum;best=l}if(sum>600)break}return best}
+async function words(x0,x1,y0,h,src){const w=await library();let best=[],top=0;let mode='';for(const [dir,inv,m] of [[-1,false,'11'],[1,false,'11'],[-1,false,'6'],[1,false,'6'],[-1,true,'6'],[1,true,'6']]){if(m!==mode)await w.setParameters({tessedit_pageseg_mode:mode=m});const {data}=await w.recognize(turned(x0,x1,y0,h,dir,inv,src)),l=(data.words||[]).map(x=>({t:x.text.replace(/[^\p{L}\p{N}'’&-]/gu,''),c:x.confidence})).filter(x=>x.t.length>1&&x.c>45),sum=l.reduce((n,x)=>n+x.c*x.t.length,0);if(sum>top){top=sum;best=l}if(sum>600)break}return best}
 async function guess(list){if(!list.length)return null;const have=list.map(x=>norm(x.t)).filter(Boolean),all=have.join(''),fits=t=>{const p=String(t).split(/\s+/).map(norm).filter(x=>x.length>1);return p.length?p.filter(x=>have.includes(x)||x.length>3&&all.includes(x)).length/p.length:0};
  for(const s of KNOWN)for(const t of s.titles)if(fits(t)>=.6&&norm(t).length>6)return {t,a:s.a};
  try{const r=await apple('search?media=ebook&country=de&limit=10&term='+encodeURIComponent(list.map(x=>x.t).slice(0,6).join(' ')));
