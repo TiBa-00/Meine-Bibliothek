@@ -48,6 +48,9 @@ canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
 <label for="t">Titel</label><input type="text" id="t" required>
 <label for="a">Autor</label><input type="text" id="a">
 <label for="isbn">ISBN (optional)</label><input type="text" id="isbn" inputmode="numeric">
+<div class="row" style="padding-top:8px"><button type="button" id="scan">Barcode scannen</button></div>
+<div id="cam" hidden><video id="vid" playsinline muted style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px"></video><div class="row"><button type="button" id="stop">Scan abbrechen</button></div></div>
+<p class="hint" id="sstate" aria-live="polite"></p>
 <label for="s">Regal</label><select id="s"></select>
 <label for="p">Gelesene Seiten / Gesamtseiten</label><div style="display:flex;gap:8px"><input type="number" id="p" min="0" aria-label="Gelesene Seiten"><input type="number" id="pt" min="0" aria-label="Gesamtseiten"></div>
 <label for="r">Bewertung</label><select id="r"></select>
@@ -69,7 +72,7 @@ canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
 <div class="row" style="padding-top:14px"><button type="button" id="upd">App aktualisieren</button><button type="button" data-x>Schließen</button></div>
-<p class="hint">Stand: 30.12.2026, Version 3</p><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
+<p class="hint">Stand: 30.12.2026, Version 4</p><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Möchte ich lesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -94,7 +97,7 @@ function draw(){
    sh.append(b)}
   return sh}))}
 function link(){$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
-function open(k){cur=k;img=null;found=null;$('res').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
+function open(k){stopScan();$('sstate').textContent='';cur=k;img=null;found=null;$('res').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
  for(const f of ['t','a','isbn','p','pt','r','n'])$(f).value=k?k[f]||'':'';
  $('s').value=k?k.s:tab;link();$('dlg').showModal()}
 function cut(){const l=img.width*$('cl').value/100,r=img.width*$('cr').value/100,t=img.height*$('ct').value/100,b=img.height*$('cb').value/100,w=img.width-l-r,h=img.height-t-b,z=Math.min(1,600/h),c=$('cv');
@@ -113,7 +116,13 @@ function apple(path){return new Promise((ok,no)=>{const n='cb'+Math.random().toS
  window[n]=d=>{done();ok(d.results||[])};sc.onerror=()=>{done();no()};sc.src='https://itunes.apple.com/'+path+'&callback='+n;document.head.append(sc)})}
 async function get(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
 const check=n=>n.length===13&&[...n].reduce((a,c,i)=>a+c*(i%2?3:1),0)%10===0;
-$('find').onclick=async()=>{const t=$('t').value.trim(),a=$('a').value.trim();let n=$('isbn').value.replace(/[^0-9Xx]/g,''),note='';
+async function dnb(n){const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&query=isbn%3D'+n);if(!r.ok)return;
+ const x=new DOMParser().parseFromString(await r.text(),'text/xml'),g=t=>x.getElementsByTagNameNS('http://purl.org/dc/elements/1.1/',t)[0]?.textContent||'';
+ const t=g('title').split(' / ')[0].split(' : ')[0].trim(),a=g('creator').replace(/\s*\[.*\]/,'').split(', ').reverse().join(' '),p=(g('format').match(/(\d+) Seiten/)||[])[1];
+ if(t&&!$('t').value)$('t').value=t;if(a&&!$('a').value)$('a').value=a;if(p&&!$('pt').value)$('pt').value=p;link()}
+$('find').onclick=async()=>{let n=$('isbn').value.replace(/[^0-9Xx]/g,''),note='';
+ if(!$('t').value.trim()&&check(n)){$('state').textContent='Suche Titel zur ISBN …';try{await dnb(n)}catch(e){}}
+ const t=$('t').value.trim(),a=$('a').value.trim();
  if(!t&&!n){$('state').textContent='Bitte zuerst Titel oder ISBN eingeben.';return}
  if(n.length===13&&!/^97[89]/.test(n)){const f='9'+n.slice(1);if(check(f)){n=f;$('isbn').value=f;link();note='ISBN auf '+f+' korrigiert (sie beginnt mit 978). '}}
  else if(n.length===13&&!check(n))note='Die ISBN hat einen Tippfehler. ';
@@ -131,6 +140,18 @@ $('find').onclick=async()=>{const t=$('t').value.trim(),a=$('a').value.trim();le
  if(!left){left=1;end()}
  for(const u of urls){const b=document.createElement('button'),m=new Image();b.type='button';b.hidden=true;b.setAttribute('aria-label','Dieses Cover wählen');m.alt='';m.onload=()=>{b.hidden=false;shown++;end()};m.onerror=()=>{b.remove();end()};b.append(m);
   b.onclick=()=>{found=u;for(const o of $('res').children)o.className='';b.className='on'};$('res').append(b);m.src=u}};
+let reader=null,controls=0;
+function stopScan(){controls++;if(reader){reader.reset();reader=null}$('cam').hidden=true}
+const lib=()=>window.ZXing?Promise.resolve():new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';e.integrity='sha384-BzBxP10ZE72aitqj5UMmUsbKFliP/DZqA8Wq+BNNhlIJDGoEd1tpkMYXOg9+n6sB';e.crossOrigin='anonymous';e.onload=ok;e.onerror=()=>{e.remove();no()};document.head.append(e)});
+$('scan').onclick=async()=>{stopScan();const run=controls;$('sstate').textContent='Kamera wird gestartet …';
+ try{await lib();if(run!==controls)return;$('cam').hidden=false;
+  reader=new ZXing.BrowserMultiFormatReader(new Map([[ZXing.DecodeHintType.POSSIBLE_FORMATS,[ZXing.BarcodeFormat.EAN_13]]]),200);
+  await reader.decodeFromConstraints({video:{facingMode:'environment',width:{ideal:1280}}},$('vid'),res=>{if(!res||run!==controls)return;const n=res.getText();if(!/^97[89]/.test(n)||!check(n))return;
+   stopScan();$('isbn').value=n;link();$('sstate').textContent='ISBN erkannt: '+n;$('find').click()});
+  if(run===controls)$('sstate').textContent='Halte den Barcode ruhig vor die Kamera.'}
+ catch(e){if(run!==controls)return;stopScan();$('sstate').textContent=e&&e.name==='NotAllowedError'?'Kein Kamerazugriff. Bitte erlaube die Kamera und versuch es noch einmal.':'Der Scanner konnte nicht starten. Gib die ISBN bitte von Hand ein.'}};
+$('stop').onclick=()=>{stopScan();$('sstate').textContent=''};
+$('dlg').addEventListener('close',stopScan);
 $('close').onclick=()=>$('dlg').close();
 $('add').onclick=()=>open(null);
 $('view').onclick=()=>{covers=!covers;$('view').textContent='Ansicht: '+(covers?'Cover':'Buchrücken');draw()};
