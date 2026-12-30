@@ -8,97 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<style>
-*{touch-action:pan-y}
-html,body,dialog{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
-input,select,textarea{box-sizing:border-box;max-width:100%;min-width:0}
-input[type=range]{touch-action:none}
-:root{--bg:#1f0f12;--p1:#35191f;--p2:#2a1317;--wood:#5a3220;--panel:#2a1417;--dlg:#2a1a1c;--line:#7a5548;--text:#f8ead6;--hint:#e8c79c;--acc:#f0b565;--on:#2a1608}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);background-image:radial-gradient(var(--p1) 18%,transparent 19%),radial-gradient(var(--p2) 14%,transparent 15%);background-size:44px 56px,44px 56px;background-position:0 0,22px 28px;color:var(--text);font-family:Georgia,serif;padding:calc(env(safe-area-inset-top) + 10px) 0 96px;min-height:100vh}
-header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px 8px}
-header button{width:44px;padding:0;font-size:26px;flex:none}
-h1{font-size:22px;text-align:center;margin:4px 0 10px}header h1{margin:0}
-button,input,select,textarea,.btn{font:inherit;font-size:16px}
-button,.btn{min-height:44px;border-radius:22px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
-.on{background:var(--acc);color:var(--on);border-color:var(--acc)}
-[hidden]{display:none!important}
-.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
-.shelf{display:flex;align-items:flex-end;gap:3px;min-height:200px;padding:20px 12px 0;border-bottom:14px solid var(--wood);margin-bottom:34px;position:relative}
-.shelf::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 18px);height:10px;background:radial-gradient(circle,#fff0c4 3px,rgba(255,200,110,.45) 5px,transparent 9px);background-size:26px 10px}
-.book{flex:none;border:0;border-radius:2px;padding:0;min-height:0;background:#6e1f1f;height:165px;overflow:hidden;box-shadow:4px 0 8px rgba(0,0,0,.5)}
-.book img{display:block;height:100%;width:100%;object-fit:cover}
-.book span{writing-mode:vertical-rl;font:700 13px/1.1 Georgia,serif;color:#fff}
-.book.art{position:relative;background:#4a2a2a}
-.book.art i,.book.art b{position:absolute;left:0;right:0;bottom:0;background-repeat:no-repeat}
-.book.art i{top:0;background-size:3000% 100%;background-position:0 0}
-.book.art b{height:46%;background-size:auto 385%;-webkit-mask-image:linear-gradient(transparent,#000 22%);mask-image:linear-gradient(transparent,#000 22%)}
-.book.art span,.book.plain span{position:absolute;left:1px;right:1px;top:3px;height:70%;display:flex;align-items:center;justify-content:center;overflow:hidden;z-index:1;text-shadow:0 1px 2px #000,0 0 4px #000}
-.book.plain{position:relative}
-.book small{z-index:1;position:absolute;left:0;right:0;bottom:4px;font-size:8px;color:#fff;text-shadow:0 1px 2px #000;overflow:hidden;white-space:nowrap}
-.book.art::after,.book.plain::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.3),rgba(0,0,0,0) 20%,rgba(255,255,255,.08) 45%,rgba(0,0,0,0) 75%,rgba(0,0,0,.35));box-shadow:inset 0 5px 0 -3px rgba(255,235,200,.5),inset 0 -5px 0 -3px rgba(0,0,0,.6)}
-.iso{flex:none;display:flex;align-items:flex-end;border:0;background:none;padding:0;border-radius:0;min-height:0;margin-right:6px}
-.iso .book{box-shadow:none}
-.iso .face{display:block;width:44px;object-fit:cover;transform-origin:left bottom;transform:skewY(-14deg);filter:brightness(.78);box-shadow:5px 0 9px rgba(0,0,0,.55);border-radius:0 2px 2px 0}
-.lean{transform:rotate(-7deg);transform-origin:left bottom;margin-left:20px}
-:root[data-theme=holz] body{background-image:linear-gradient(rgba(12,6,2,.55),rgba(12,6,2,.55)),url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg);background-size:auto,520px 520px;background-position:0 0}
-:root[data-theme=holz] .shelf::before{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg) center/520px;box-shadow:inset 0 2px 0 rgba(255,215,170,.35),0 6px 10px rgba(0,0,0,.6)}
-.spine img{width:auto;max-width:60px}.cover{width:104px}.cover span{writing-mode:horizontal-tb;white-space:normal;padding:6px}
-nav{position:fixed;left:8px;right:8px;bottom:12px;display:flex;justify-content:space-around;gap:4px;background:var(--panel);border-radius:30px;padding:6px}
-nav button{border:0;padding:0 8px;font-size:13px;line-height:1.15;flex:1}
-dialog{width:min(94vw,420px);max-height:90vh;background:var(--dlg);color:var(--text);border:1px solid var(--line);border-radius:18px}
-label{display:block;margin:10px 0 4px;font-size:14px}
-input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:#fff8ec;color:#2a1608;padding:8px}
-input[type=range]{width:100%}
-#res{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}#res button[hidden]{display:none}#res button{padding:2px;border-radius:6px;min-height:0;height:124px}#res img{height:116px}
-.deko{flex:none;width:80px;height:140px;border:0;background:none;padding:0;border-radius:0;align-items:flex-end}
-.deko img{max-width:80px;max-height:140px;filter:drop-shadow(5px 4px 5px rgba(0,0,0,.55)) brightness(.95) sepia(.12)}
-.deko.glow img{filter:drop-shadow(0 0 14px rgba(255,185,90,.8))}
-.blumen .shelf::after{background:radial-gradient(circle,#fff0c4 2px,transparent 3px),radial-gradient(circle at 50% 2px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 50% 12px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 8px 50%,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 18px 50%,#f3a6b8 3px,transparent 4px);background-size:26px 14px;height:14px}
-.aus .shelf::after{display:none}
-#pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pick button{height:auto;flex-direction:column;padding:8px 2px;border-radius:12px;font-size:12px}#pick img{width:70px;height:70px;object-fit:contain}
-.list{display:flex;flex-direction:column;gap:8px}.list button{width:100%}
-.part{display:flex;gap:8px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:6px 0;font-size:14px}.part button{flex:none}
-summary{min-height:44px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--hint)}
-canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
-.hint{font-size:13px;color:var(--hint);text-align:center;padding:0 16px}
-.shelf.mittel{min-height:128px;padding-top:12px}
-.shelf.klein{min-height:calc(var(--h) + 4px);box-sizing:content-box;padding-top:4px;border-bottom-width:8px;margin-bottom:16px}
-.shelf.klein::after{top:calc(100% + 9px);height:7px}
-:root[data-theme=holz] .shelf.klein::before{height:8px}
-.shelf.klein .iso{margin:0}
-.shelf.klein .lean{margin-left:3px;transform:rotate(-3deg)}
-.shelf.klein .deko{height:var(--h);width:auto}
-.shelf.klein .deko img{max-height:var(--h);max-width:50px;object-fit:contain}
-.shelf.mittel .deko img{max-height:82px;max-width:50px;object-fit:contain}
-.spine img{max-width:100%}
-.book.cover{background:#4a2a2a}
-.book.cover span{display:block;font-size:8px;color:#fff;padding:2px;overflow:hidden}
-.stack{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
-.lie{flex:none;position:relative;border:0;background:none;padding:0;min-height:0;border-radius:0}
-.lie>.book{position:absolute;left:0;top:100%;transform-origin:0 0;transform:rotate(-90deg)}
-.lie>.book.spine img{width:100%;max-width:none;object-fit:fill}
-#wahl{position:relative;width:200px;margin:4px auto;overflow:hidden;cursor:pointer}
-#wahl img{display:block;width:100%}
-#rahmen{position:absolute;border:2px solid #fff;box-shadow:0 0 0 1px #000,0 0 0 999px rgba(0,0,0,.45);pointer-events:none}
-.check{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px}
-.check input{width:22px;height:22px}
-#sterne{display:flex;justify-content:center}
-#sterne button{width:52px;padding:0;border:0;background:linear-gradient(90deg,#f2b84b var(--p,0%),#8a7a6a var(--p,0%));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;font-size:42px;border-radius:0}
-.gap{flex:none;border:0;background:none;padding:0;min-height:0;height:var(--h,165px);border-radius:0}
-h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-align:center}#stat .monat{font-size:14px;color:var(--hint)}
-.spine img{width:100%;object-fit:cover}
-#mein:focus{outline:none}
-#rwrap canvas{width:100%;max-height:none}#rtitel input{margin-top:6px}
-.movable *{touch-action:none;pointer-events:none}
-#movebar{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:20}
-#movebar[hidden]{display:none}
-#movebar button{box-shadow:0 4px 14px rgba(0,0,0,.6)}
-.movable{touch-action:none;cursor:grab;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.movable img{pointer-events:none}
-.gap.movable{outline:2px dashed var(--line)}
-.picked{outline:3px solid #ffd36b!important;translate:0 -8px}
-</style>
+<link rel="stylesheet" href="style.css?v=17">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -106,7 +16,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <p class="hint" id="sorthint" hidden>Buch antippen, dann „Reihe tiefer“ oder „Reihe höher“. Oder einen anderen Platz antippen oder ziehen. Zum Beenden wieder ⇄.</p>
 <div id="shelves"></div>
 <p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
-<div id="movebar" hidden><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button></div>
+<div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="f">
 <div id="mein" tabindex="-1"><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button></div>
@@ -152,7 +62,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 16</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 17</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -196,8 +106,8 @@ function draw(){
   if(u.m==='quer'){const box=document.createElement('div');box.className='stack';for(const b of u.k){const w=thick(b),h=high(b),el=document.createElement('button');el.className='lie';el.style.width=h+'px';el.style.height=w+'px';const sp=spine(b,'div',z,w,h);sp.style.width=w+'px';el.append(sp);box.prepend(click(el,b))}return box}
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
   const el=spine(k,'button',z,wide(k),high(k));if(u.m==='lean'&&i&&(i%3===2||i===r.length-1&&i%3===1))el.classList.add('lean');return click(el,k)};
- $('shelves').replaceChildren(...rows.map(r=>{const sh=document.createElement('div');sh.className='shelf '+size;
-  r.forEach((u,i)=>sh.append(make(u,i,r)));return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'))}
+ $('shelves').replaceChildren(...rows.map(r=>{const sh=document.createElement('div');sh.className='shelf '+size;let free=max-r.reduce((a,u)=>a+u.w+3,0);
+  r.forEach((u,i)=>{const el=make(u,i,r),x=u.m==='deko'?Math.max(0,Math.min(+u.k[0].x||0,free)):0;if(x){el.style.marginLeft=x+'px';free-=x}sh.append(el)});return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'));$('left').hidden=$('right').hidden=!books.find(b=>b.id==picked)?.deko}
 const CX=10,CY=93;
 const COLORS=['#6e1f1f','#1f3f5a','#2f4a2a','#4a2a55','#7a5220','#23232b'];
 const hash=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -383,14 +293,20 @@ function arrange(){for(const el of $('shelves').querySelectorAll('[data-id]')){e
   el.onpointermove=e=>{if(!down)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)drag=true;if(drag){el.style.translate=dx+'px '+dy+'px';el.style.zIndex=9}};
   el.onpointercancel=()=>{down=false;el.style.translate=''};
   el.onpointerup=e=>{if(!down)return;down=false;const id=el.dataset.id;
-   if(drag){el.style.pointerEvents='none';drop(id,document.elementFromPoint(e.clientX,e.clientY));picked=null}
+   if(drag){const left=el.getBoundingClientRect().left;el.style.pointerEvents='none';drop(id,document.elementFromPoint(e.clientX,e.clientY),left);picked=null}
    else if(picked&&picked!=id){moveTo(picked,id);picked=null}else picked=picked?null:id;draw()}}
- for(const sh of $('shelves').children)sh.onclick=e=>{if(e.target===sh&&picked){drop(picked,sh);picked=null;draw()}}}
-function drop(id,at){if(!at)return;const t=at.closest('[data-id]');if(t){moveTo(id,t.dataset.id);return}
- const sh=at.closest('.shelf');if(!sh)return;const r=[...$('shelves').children].indexOf(sh),a=books.find(b=>b.id==id);if(!a||r<0)return;
+ for(const sh of $('shelves').children)sh.onclick=e=>{if(e.target===sh&&picked){drop(picked,sh,e.clientX-(sh.querySelector('.picked')||$('shelves').querySelector('.picked'))?.offsetWidth/2||e.clientX-20);picked=null;draw()}}}
+function drop(id,at,left){if(!at)return;const a=books.find(b=>b.id==id),t=at.closest('[data-id]'),free=!!a?.deko&&a.deko!=='umbruch'&&left!=null;if(t&&!free){moveTo(id,t.dataset.id);return}
+ const sh=at.closest('.shelf');if(!sh)return;const r=[...$('shelves').children].indexOf(sh);if(!a||r<0)return;
  // lay the shelves out without the moved book, then put it on shelf r
- const before=books.slice();books.splice(books.indexOf(a),1);draw();
+ const before=books.slice(),w=$('shelves').querySelector(`[data-id="${id}"]`)?.offsetWidth||0;books.splice(books.indexOf(a),1);draw();
  const rows=[...$('shelves').children].map(s=>[...s.querySelectorAll('[data-id]')]);
+ if(free){a.x=0;const row=rows[r]||[];if(row.length){const mid=e=>{const q=e.getBoundingClientRect();return q.left+q.width/2};
+   const k=row.filter(e=>mid(e)<left+w/2).length,near=books.find(b=>b.id==row[k?k-1:0].dataset.id),next=k<row.length?books.find(b=>b.id==row[k].dataset.id):null;
+   const edge=k?row[k-1].getBoundingClientRect().right+3:$('shelves').children[r].getBoundingClientRect().left+12;a.x=Math.max(0,Math.round(left-edge));
+   if(next?.deko&&next.x)next.x=Math.max(0,next.x-a.x-w-3);
+   books.splice(books.indexOf(near)+(k?1:0),0,a);cleanup();save();return}
+  a.x=Math.max(0,Math.round(left-$('shelves').children[r].getBoundingClientRect().left-12))}
  let L=r;while(L>=0&&!(rows[L]||[]).length)L--;
  const last=L>=0?books.find(b=>b.id==rows[L].at(-1).dataset.id):null;
  if(tab<0&&a.deko==='umbruch'){books=before;return}
@@ -398,7 +314,14 @@ function drop(id,at){if(!at)return;const t=at.closest('[data-id]');if(t){moveTo(
  while(have<need&&books[p]&&books[p].deko==='umbruch'&&onTab(books[p])){p++;have++}
  for(;have<need;have++)books.splice(p++,0,{id:Date.now()+have+Math.random(),deko:'umbruch',s:String(tab)});
  books.splice(p,0,a);cleanup();save()}
-function shift(d){const el=$('shelves').querySelector('.picked');if(!el)return;const r=[...$('shelves').children].indexOf(el.closest('.shelf'))+d;if(r<0)return;const id=picked;drop(id,$('shelves').children[r]);picked=id;draw();$('shelves').querySelector('.picked')?.scrollIntoView({block:'nearest'})}
+function shift(d){const el=$('shelves').querySelector('.picked');if(!el)return;const r=[...$('shelves').children].indexOf(el.closest('.shelf'))+d;if(r<0)return;const id=picked;drop(id,$('shelves').children[r],el.getBoundingClientRect().left);picked=id;draw();$('shelves').querySelector('.picked')?.scrollIntoView({block:'nearest'})}
+// ◀ ▶ for decorations: close the gap or hop over the neighbour; at the end of a shelf move into the free space
+function nudge(d){const el=$('shelves').querySelector('.picked'),a=books.find(b=>b.id==picked);if(!el||!a?.deko)return;const sh=el.closest('.shelf'),row=[...sh.querySelectorAll('[data-id]')],i=row.indexOf(el),x=parseFloat(el.style.marginLeft)||0;
+ if(d<0){if(x){a.x=Math.max(0,x-30);save()}else if(i){a.x=0;moveTo(picked,row[i-1].dataset.id)}}
+ else if(i<row.length-1){a.x=0;moveTo(picked,row[i+1].dataset.id,true)}
+ else{const free=sh.getBoundingClientRect().right-12-el.getBoundingClientRect().right;a.x=Math.round(x+Math.max(0,Math.min(30,free)));save()}
+ draw()}
+$('left').onclick=()=>nudge(-1);$('right').onclick=()=>nudge(1);
 $('rowup').onclick=()=>shift(-1);$('rowdown').onclick=()=>shift(1);
 $('sort').onclick=()=>{sorting=!sorting;picked=null;$('sort').className=sorting?'on':'';$('sorthint').hidden=!sorting;draw()};
 // photo of a whole row
