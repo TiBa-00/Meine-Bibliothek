@@ -97,3 +97,9 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 #sframe [data-c=lt]{left:-18px;top:-6px}#sframe [data-c=rt]{right:-18px;top:-6px}
 #sframe [data-c=lb]{left:-18px;bottom:-6px}#sframe [data-c=rb]{right:-18px;bottom:-6px}
 #sprev{max-height:180px;margin:4px auto 8px}
+#vorn{display:flex;justify-content:center;perspective:900px;margin-bottom:12px}
+#vorn img,#vorn .blank{height:min(38vh,300px);max-width:80%;border-radius:3px 8px 8px 3px;box-shadow:-4px 0 0 rgba(0,0,0,.35),0 12px 24px rgba(0,0,0,.6);transform-origin:left center;animation:auf .55s ease-out}
+#vorn .blank{aspect-ratio:2/3;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:14px;box-sizing:border-box;text-align:center;color:#fff;font:bold 20px Georgia,serif}
+#vorn .blank span{font-size:14px;font-weight:400}
+@keyframes auf{from{transform:rotateY(-80deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){#vorn img,#vorn .blank{animation:none}}
