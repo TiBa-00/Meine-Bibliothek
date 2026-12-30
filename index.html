@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meine Bibliothek</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bibliothek">
+<meta name="theme-color" content="#1f0f12">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#1f0f12;background-image:radial-gradient(#35191f 18%,transparent 19%),radial-gradient(#2a1317 14%,transparent 15%);background-size:44px 56px,44px 56px;background-position:0 0,22px 28px;color:#f8ead6;font-family:Georgia,serif;padding:16px 0 96px}
+h1{font-size:24px;text-align:center;margin:4px 0 10px}
+button,input,select,textarea,.btn{font:inherit;font-size:16px}
+button,.btn{min-height:44px;border-radius:22px;border:1px solid #7a5548;background:#2a1417;color:#f8ead6;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.on{background:#f0b565;color:#2a1608;border-color:#f0b565}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
+.shelf{display:flex;align-items:flex-end;gap:3px;min-height:190px;padding:14px 12px 0;border-bottom:14px solid #5a3220;margin-bottom:34px;position:relative}
+.shelf::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 18px);height:10px;background:radial-gradient(circle,#fff0c4 3px,rgba(255,200,110,.45) 5px,transparent 9px);background-size:26px 10px}
+.book{flex:none;border:0;border-radius:2px;padding:0;min-height:0;background:#6e1f1f;height:165px;overflow:hidden;box-shadow:4px 0 8px rgba(0,0,0,.5)}
+.book img{display:block;height:100%;width:100%;object-fit:cover}
+.book span{writing-mode:vertical-rl;font-size:13px;white-space:nowrap;padding:6px 0}
+.spine img{width:auto;max-width:60px}.cover{width:104px}.cover span{writing-mode:horizontal-tb;white-space:normal;padding:6px}
+nav{position:fixed;left:8px;right:8px;bottom:12px;display:flex;justify-content:space-around;gap:4px;background:#2a1417;border-radius:30px;padding:6px}
+nav button{border:0;padding:0 10px;font-size:14px}
+dialog{width:min(94vw,420px);max-height:90vh;background:#2a1a1c;color:#f8ead6;border:1px solid #7a5548;border-radius:18px}
+label{display:block;margin:10px 0 4px;font-size:14px}
+input[type=text],input[type=number],select,textarea{width:100%;min-height:44px;border-radius:10px;border:1px solid #7a5548;background:#fff8ec;color:#2a1608;padding:8px}
+input[type=range]{width:100%}
+#res{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}#res button{padding:2px;border-radius:6px;min-height:0;height:124px}#res img{height:116px}
+canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
+.hint{font-size:13px;color:#e8c79c;text-align:center;padding:0 16px}
+</style>
+</head>
+<body>
+<h1>Meine Bibliothek</h1>
+<div class="row"><button id="view">Ansicht: Buchrücken</button><button id="add" class="on">+ Buch</button></div>
+<div id="shelves"></div>
+<p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
+<nav id="nav"></nav>
+<dialog id="dlg"><form id="f">
+<label for="t">Titel</label><input type="text" id="t" required>
+<label for="a">Autor</label><input type="text" id="a">
+<label for="isbn">ISBN (optional)</label><input type="text" id="isbn" inputmode="numeric">
+<label for="s">Regal</label><select id="s"></select>
+<label for="p">Gelesene Seiten / Gesamtseiten</label><div style="display:flex;gap:8px"><input type="number" id="p" min="0" aria-label="Gelesene Seiten"><input type="number" id="pt" min="0" aria-label="Gesamtseiten"></div>
+<label for="r">Bewertung</label><select id="r"></select>
+<label for="n">Notiz</label><textarea id="n" rows="3"></textarea>
+<div class="row" style="padding:12px 0 0"><button type="button" id="find" class="on">Cover suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
+<div class="row" style="padding:12px 0 0"><a class="btn" id="web" target="_blank" rel="noopener">Selbst im Web suchen</a></div>
+<label for="kind">Neues Bild ist</label><select id="kind"><option value="spine">ein Buchrücken</option><option value="cover">ein Cover</option></select>
+<label for="file">Foto oder gespeichertes Bild</label><input type="file" id="file" accept="image/*">
+<div id="crop" hidden><canvas id="cv"></canvas>
+<label>Links abschneiden<input type="range" id="cl" max="45" value="0"></label><label>Rechts abschneiden<input type="range" id="cr" max="45" value="0"></label>
+<label>Oben abschneiden<input type="range" id="ct" max="45" value="0"></label><label>Unten abschneiden<input type="range" id="cb" max="45" value="0"></label></div>
+<div class="row" style="padding-top:14px"><button class="on">Speichern</button><button type="button" id="close">Abbrechen</button><button type="button" id="del">Löschen</button></div>
+</form></dialog>
+<script>
+const $=id=>document.getElementById(id),TABS=['Gelesen','Möchte ich lesen','Wunschliste'],KEY='bib-v1';
+const SAMPLES=[];
+let books;try{books=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!Array.isArray(books))books=SAMPLES;
+let tab=0,covers=false,cur=null,img=null,sure=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(books))}catch(e){$('msg').textContent='Speichern nicht möglich: Die Änderung gilt nur, bis du die App schließt.'}};
+TABS.forEach((n,i)=>$('s').add(new Option(n,i)));
+$('r').add(new Option('keine',''));for(let i=1;i<=10;i++)$('r').add(new Option(i+' Sterne',i));
+function draw(){
+ $('nav').replaceChildren(...TABS.map((n,i)=>{const b=document.createElement('button');b.textContent=n;if(i===tab)b.className='on';b.onclick=()=>{tab=i;draw()};return b}));
+ const list=books.filter(b=>b.s==tab),per=covers?3:8,out=[];
+ for(let i=0;i<Math.max(list.length,1)||out.length<3;i+=per){
+  const sh=document.createElement('div');sh.className='shelf';
+  for(const k of list.slice(i,i+per)){
+   const b=document.createElement('button'),src=covers?k.cover:k.spine;
+   b.className='book'+(covers?' cover':'');b.setAttribute('aria-label',k.t);
+   if(!covers){b.style.width=src?'auto':'38px';if(src)b.classList.add('spine')}
+   if(src){const m=new Image();m.src=src;m.alt='';b.append(m)}else{const s=document.createElement('span');s.textContent=k.t;b.append(s)}
+   b.onclick=()=>open(k);sh.append(b)}
+  out.push(sh)}
+ $('shelves').replaceChildren(...out)}
+function link(){$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
+function open(k){cur=k;img=null;found=null;$('res').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('del').textContent='Löschen';
+ for(const f of ['t','a','isbn','p','pt','r','n'])$(f).value=k?k[f]||'':'';
+ $('s').value=k?k.s:tab;link();$('dlg').showModal()}
+function cut(){const l=img.width*$('cl').value/100,r=img.width*$('cr').value/100,t=img.height*$('ct').value/100,b=img.height*$('cb').value/100,w=img.width-l-r,h=img.height-t-b,z=Math.min(1,600/h),c=$('cv');
+ c.width=Math.round(w*z);c.height=Math.round(h*z);c.getContext('2d').drawImage(img,l,t,w,h,0,0,c.width,c.height)}
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;$('crop').hidden=false;cut()};i.onerror=()=>{$('crop').hidden=true;alertText('Dieses Bild lässt sich nicht lesen.')};i.src=URL.createObjectURL(f)};
+function alertText(x){$('msg').textContent=x}
+for(const id of ['cl','cr','ct','cb'])$(id).oninput=cut;
+for(const id of ['t','a','isbn'])$(id).oninput=link;
+$('f').onsubmit=e=>{e.preventDefault();const k=cur||{id:Date.now()};
+ for(const f of ['t','a','isbn','p','pt','r','n','s'])k[f]=$(f).value;
+ if(found)k.cover=found;if(img)k[$('kind').value]=$('cv').toDataURL('image/jpeg',.82);
+ if(!cur)books.push(k);tab=+k.s;save();$('dlg').close();draw()};
+$('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}books=books.filter(b=>b!==cur);save();$('dlg').close();draw()};
+let found=null;
+async function get(u){const r=await fetch(u);if(!r.ok)throw 0;return r.json()}
+$('find').onclick=async()=>{const t=$('t').value.trim(),a=$('a').value.trim(),n=$('isbn').value.replace(/[^0-9Xx]/g,'');
+ if(!t&&!n){$('state').textContent='Bitte zuerst Titel oder ISBN eingeben.';return}
+ $('res').replaceChildren();$('state').textContent='Suche läuft …';
+ const q=n?'isbn:'+n:'intitle:'+t+(a?' inauthor:'+a:''),urls=[];let failed=0;
+ try{const d=await get('https://www.googleapis.com/books/v1/volumes?maxResults=12&q='+encodeURIComponent(q));for(const x of d.items||[]){const l=x.volumeInfo.imageLinks;if(l)urls.push(l.thumbnail.replace('http:','https:'))}}catch(e){failed++}
+ try{if(n)urls.push('https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false');
+  const d=await get('https://openlibrary.org/search.json?limit=8&fields=cover_i&'+(n?'isbn='+n:'title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):'')));for(const x of d.docs||[])if(x.cover_i)urls.push('https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg')}catch(e){failed++}
+ $('state').textContent=urls.length?'Tippe das richtige Cover an.':failed?'Die Suche ist gerade nicht erreichbar. Versuch es später noch einmal.':'Kein Cover gefunden.';
+ for(const u of urls){const b=document.createElement('button'),m=new Image();b.type='button';b.setAttribute('aria-label','Dieses Cover wählen');m.alt='';m.onerror=()=>b.remove();m.src=u;b.append(m);
+  b.onclick=()=>{found=u;for(const o of $('res').children)o.className='';b.className='on'};$('res').append(b)}};
+$('close').onclick=()=>$('dlg').close();
+$('add').onclick=()=>open(null);
+$('view').onclick=()=>{covers=!covers;$('view').textContent='Ansicht: '+(covers?'Cover':'Buchrücken');draw()};
+draw();
+</script>
+</body>
+</html>
