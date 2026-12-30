@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -19,7 +19,7 @@
 <div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="f">
-<div id="mein" tabindex="-1"><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button></div>
+<div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button></div>
 <div class="row" style="padding-top:6px"><button type="button" id="dtext"></button></div><div id="datum" hidden><label for="fertig">Fertig gelesen am</label><input type="date" id="fertig"></div>
 <label>Meine Bewertung</label><div id="sterne"></div><p class="hint" id="stxt"></p>
 <div class="row"><button type="button" id="null">0 Sterne</button><button type="button" id="gap">Lücke danach</button></div></div>
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 19</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 20</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -130,7 +130,9 @@ function spine(k,tag,z=1,W,H){const e=document.createElement(tag);e.className='b
 const onTab=b=>b.deko==='umbruch'?b.s==tab:tab<0||b.s==tab;
 function picture(src){const m=new Image();m.src=src;m.alt='';return m}
 function link(){$('gspine').href='https://www.google.com/search?udm=2&tbs=iar:t&q='+encodeURIComponent([$('t').value,$('a').value||$('isbn').value,'book spine Buchrücken'].filter(Boolean).join(' '));$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
-function open(k){stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
+function front(k){const plain=()=>{const d=document.createElement('div'),t=document.createElement('b'),a=document.createElement('span');d.className='blank';d.style.background=COLORS[hash(k.t)%6];t.textContent=k.t;a.textContent=k.a||'';d.append(t,a);return d};
+ if(!k.cover)return plain();const i=document.createElement('img');i.alt='Cover von '+k.t;i.onerror=()=>i.replaceWith(plain());i.src=k.cover;return i}
+function open(k){$('vorn').replaceChildren(...(k?[front(k)]:[]));stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
  for(const f of FIELDS)$(f).value=k?k[f]||'':'';
  $('s').value=k?k.s:Math.max(tab,0);$('viewrow').hidden=!k;$('mein').hidden=!k;stars=k&&k.st!=null&&k.st!==''?+k.st:null;$('fertig').value=k&&k.fertig||'';$('ausschnitt').hidden=!(k&&k.cover&&!k.spine);cx=k&&k.cx!=null?k.cx:CX;cy=k&&k.cy!=null?k.cy:CY;$('ohne').checked=!!(k&&k.ohne);if(k&&k.cover)$('wimg').src=k.cover;frame();$('nophoto').hidden=!(k&&k.spine);$('more').open=false;
  paint();mine();(!k&&tab<0?$('more').before($('shelfrow')):$('shelfslot').append($('shelfrow')));link();$('dlg').showModal();if(k){$('mein').focus({preventScroll:true});$('dlg').scrollTop=0}}
