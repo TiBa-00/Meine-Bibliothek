@@ -88,3 +88,12 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 .movable img{pointer-events:none}
 .gap.movable{outline:2px dashed var(--line)}
 .picked{outline:3px solid #ffd36b!important;translate:0 -8px}
+#sbox[hidden]{display:none}
+#swrap{position:relative;width:fit-content;max-width:100%;margin:8px auto;overflow:hidden}
+#sphoto{max-height:55vh;margin:0}
+#sframe{position:absolute;border:2px solid #ffd36b;box-shadow:0 0 0 2000px rgba(0,0,0,.55);box-sizing:border-box;cursor:move}
+#sframe,#sframe *{touch-action:none}
+#sframe i{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,#ffd36b 8px,rgba(255,211,107,.25) 9px 16px,transparent 17px)}
+#sframe [data-c=lt]{left:-18px;top:-6px}#sframe [data-c=rt]{right:-18px;top:-6px}
+#sframe [data-c=lb]{left:-18px;bottom:-6px}#sframe [data-c=rb]{right:-18px;bottom:-6px}
+#sprev{max-height:180px;margin:4px auto 8px}
