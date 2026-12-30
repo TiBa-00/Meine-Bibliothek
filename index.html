@@ -93,7 +93,7 @@ canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
 </form></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="view">Ansicht: Buchrücken</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 6</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="view">Ansicht: Buchrücken</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 7</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 <label for="stand">Bücher im Regal</label><select id="stand"><option value="schraeg">Schräg, mit Cover</option><option value="lean">Leicht angelehnt</option><option value="gerade">Gerade</option></select>
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -211,22 +211,29 @@ function records(xml){const x=new DOMParser().parseFromString(xml,'text/xml');
   const f=(tag,code)=>{for(const d of r.getElementsByTagNameNS('*','datafield'))if(d.getAttribute('tag')===tag)for(const c of d.getElementsByTagNameNS('*','subfield'))if(c.getAttribute('code')===code)return c.textContent.replace(/[\u0098\u009c]/g,'').trim();return ''};
   const raw=f('800','t')||f('830','a')||f('490','a'),num=(f('800','v')||f('830','v')||f('490','v')||(raw.match(/(\d+)\. Band/)||[])[1]||'').match(/\d+/);
   return {t:f('245','a'),isbn:f('020','a').replace(/[^0-9]/g,''),reihe:raw.replace(/.*\d+\. Band der /i,'').replace(/[- ](Reihe|Serie)$/i,''),key:skey(raw),band:num?+num[0]:'',pt:(f('300','a').match(/(\d+) Seiten/)||[])[1]||''}})}
-async function series(a,t,n,reihe){const last=a.split(',')[0].trim().split(' ').pop();if(!last)return null;
+const KNOWN=[{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'}];
+function known(t,reihe){const x=norm(t||''),r=norm(reihe||'');
+ for(const k of KNOWN){const i=k.titles.findIndex(n=>x.startsWith(norm(n)));
+  if(i<0&&!k.also.some(n=>r.includes(norm(n))||x.startsWith(norm(n))))continue;
+  const list=k.titles.map((t,j)=>({t,band:j+1,isbn:'',pt:''}));return {reihe:k.reihe,a:k.a,note:k.note,list,own:list[i]}}
+ return null}
+async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed)return fixed;const last=a.split(',')[0].trim().split(' ').pop();if(!last)return null;
  const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&query='+encodeURIComponent('per="'+last.replace(/"/g,'')+'" and spr=ger'));if(!r.ok)throw 0;
  const all=records(await r.text());
  const me=reihe?{reihe,key:skey(reihe)}:all.find(x=>x.key&&n&&x.isbn===n)||all.find(x=>x.key&&t&&norm(x.t)===norm(t));
  if(!me||!me.key)return null;
  const parts=new Map();for(const x of all)if(x.key===me.key&&x.band&&(!parts.has(x.band)||x.isbn===n))parts.set(x.band,x);
  const list=[...parts.values()].sort((x,y)=>x.band-y.band);
- return list.length?{reihe:me.reihe,list,own:list.find(x=>x.isbn===n||norm(x.t)===norm(t||''))}:null}
-function showSeries(box,s,a){box.replaceChildren();const h=document.createElement('p');h.className='hint';h.textContent='Buchreihe „'+s.reihe+'“: '+s.list.length+' Bände gefunden';box.append(h);
+ return list.length?{reihe:me.reihe,list,own:list.find(x=>(n&&x.isbn===n)||norm(x.t)===norm(t||''))}:null}
+function showSeries(box,s,a){a=s.a||a;box.replaceChildren();const h=document.createElement('p');h.className='hint';h.textContent='Buchreihe „'+s.reihe+'“: '+s.list.length+' Bände gefunden';box.append(h);
  for(const x of s.list){const row=document.createElement('div'),l=document.createElement('span'),b=document.createElement('button');row.className='part';b.type='button';l.textContent=x.band+'. '+x.t;
-  const has=()=>books.some(k=>!k.deko&&(norm(k.t||'')===norm(x.t)||(x.isbn&&k.isbn===x.isbn)));
+  const has=()=>books.some(k=>!k.deko&&(norm(k.t||'').startsWith(norm(x.t))||(x.isbn&&k.isbn===x.isbn)));
   const set=()=>{const h=has();b.textContent=h?'✓ im Regal':'+ Regal';b.disabled=h};set();
   b.onclick=async()=>{const k={id:Date.now(),t:x.t,a,isbn:x.isbn,pt:x.pt,reihe:s.reihe,band:x.band,s:$('dlg').open?$('s').value:String(Math.max(tab,0))};books.push(k);save();set();draw();const u=await autoCover(x.t,a,x.isbn);if(u){k.cover=u;save();draw()}};
-  row.append(l,b);box.append(row)}}
+  row.append(l,b);box.append(row)}
+ if(s.note){const p=document.createElement('p');p.className='hint';p.textContent=s.note;box.append(p)}}
 let hit=null,round=0;
-async function findSeries(){const run=++round,t=$('t').value.trim(),a=$('a').value.trim(),n=$('isbn').value.replace(/[^0-9]/g,'');const box=$('serie');box.textContent='';if(!a)return;box.textContent='Suche Buchreihe …';
+async function findSeries(){const run=++round,t=$('t').value.trim(),a=$('a').value.trim(),n=$('isbn').value.replace(/[^0-9]/g,'');const box=$('serie');box.textContent='';if(!a&&!known(t))return;box.textContent='Suche Buchreihe …';
  try{const s=await series(a,t,n);if(run!==round)return;if(!s){box.textContent='';return}hit=s.own?{reihe:s.reihe,band:s.own.band}:null;if(s.own){$('reihe').value=s.reihe;$('band').value=s.own.band}showSeries(box,s,a)}catch(e){if(run===round)box.textContent='Die Reihensuche ist gerade nicht erreichbar.'}}
 function seriesPage(){const box=$('rlist');box.replaceChildren();const mine=new Map();for(const k of books)if(!k.deko&&k.reihe){const key=skey(k.reihe);mine.set(key,[...(mine.get(key)||[]),k])}
  if(!mine.size)box.textContent='Noch keine Reihe. Suche ein Buch aus einer Reihe mit „Buch suchen“.';
