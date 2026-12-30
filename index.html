@@ -31,7 +31,10 @@
 <p class="hint" id="sstate" aria-live="polite"></p>
 <div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
 <div id="serie"></div>
-<div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Buchrücken fotografieren</button></div>
+<div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Foto vom Buchrücken</button></div>
+<div class="row" style="padding-top:8px"><a class="btn" id="gspine" target="_blank" rel="noopener">🔎 Buchrücken bei Google suchen</a></div>
+<p class="hint">Bei Google das passende Bild lange drücken → „Kopieren“, dann hier einfügen.</p>
+<div class="row"><button type="button" id="paste">📋 Kopiertes Bild einfügen</button></div><p class="hint" id="pmsg" aria-live="polite"></p>
 <input type="file" id="sfile" accept="image/*" aria-label="Foto vom Buchrücken" hidden>
 <div id="sbox" hidden><p class="hint">Zieh den Rahmen an den Ecken genau um den Buchrücken.</p><div id="swrap"><canvas id="sphoto"></canvas><div id="sframe"><i data-c="lt"></i><i data-c="rt"></i><i data-c="lb"></i><i data-c="rb"></i></div></div><p class="hint">So steht er im Regal:</p><canvas id="sprev"></canvas><div class="row"><button type="button" id="sdrop">Foto verwerfen</button></div><p class="hint" id="smsg" aria-live="polite"></p></div>
 <div id="viewrow"><label for="ansicht">Dieses Buch zeigen als</label><select id="ansicht"><option value="">Wie alle anderen</option><option value="ruecken">Buchrücken</option><option value="schraeg">Schräg, mit Cover</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select></div>
@@ -64,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 18</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 19</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -126,7 +129,7 @@ function spine(k,tag,z=1,W,H){const e=document.createElement(tag);e.className='b
  return e}
 const onTab=b=>b.deko==='umbruch'?b.s==tab:tab<0||b.s==tab;
 function picture(src){const m=new Image();m.src=src;m.alt='';return m}
-function link(){$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
+function link(){$('gspine').href='https://www.google.com/search?udm=2&tbs=iar:t&q='+encodeURIComponent([$('t').value,$('a').value||$('isbn').value,'book spine Buchrücken'].filter(Boolean).join(' '));$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
 function open(k){stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
  for(const f of FIELDS)$(f).value=k?k[f]||'':'';
  $('s').value=k?k.s:Math.max(tab,0);$('viewrow').hidden=!k;$('mein').hidden=!k;stars=k&&k.st!=null&&k.st!==''?+k.st:null;$('fertig').value=k&&k.fertig||'';$('ausschnitt').hidden=!(k&&k.cover&&!k.spine);cx=k&&k.cx!=null?k.cx:CX;cy=k&&k.cy!=null?k.cy:CY;$('ohne').checked=!!(k&&k.ohne);if(k&&k.cover)$('wimg').src=k.cover;frame();$('nophoto').hidden=!(k&&k.spine);$('more').open=false;
@@ -139,13 +142,15 @@ $('ohne').onchange=frame;
 $('shoot').onclick=()=>$('sfile').click();
 // photo of one spine: drag the frame, the cut-out becomes the book on the shelf
 let shot=null,box=null,stimer=0,srun=0;
-function sreset(){shot=box=null;srun++;clearTimeout(stimer);$('sbox').hidden=true;$('smsg').textContent=''}
+function sreset(){$('pmsg').textContent='';shot=box=null;srun++;clearTimeout(stimer);$('sbox').hidden=true;$('smsg').textContent=''}
 $('sdrop').onclick=sreset;
-$('sfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.onload=()=>{const z=Math.min(1,1600/i.width,1600/i.height);let c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
+$('sfile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)useSpine(f)};
+$('paste').onclick=async()=>{$('pmsg').textContent='';try{for(const item of await navigator.clipboard.read()){const type=item.types.find(t=>t.startsWith('image/'));if(type){useSpine(await item.getType(type));return}}$('pmsg').textContent='Kein Bild kopiert. Bitte bei Google das Bild lange drücken und „Kopieren“ wählen.'}catch(e){$('pmsg').textContent='Einfügen ging nicht. Sichere das Bild in Fotos und wähle es über „Foto vom Buchrücken“.'}};
+function useSpine(f){const i=new Image();i.onload=()=>{const z=Math.min(1,1600/i.width,1600/i.height);let c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(i.src);
   sreset();shot=upright(c);const v=$('sphoto');v.width=shot.width;v.height=shot.height;v.getContext('2d').drawImage(shot,0,0);box=suggest(shot);$('sbox').hidden=false;sshow();sread();$('sbox').scrollIntoView({block:'start'})};
  i.onerror=()=>{$('sbox').hidden=false;$('smsg').textContent='Dieses Bild lässt sich nicht lesen.'};i.src=URL.createObjectURL(f)};
 // first guess: the strongest upright edge left and right of the middle
-function suggest(c){const w=c.width,h=c.height,p=c.getContext('2d').getImageData(0,0,w,h).data,e=new Array(w).fill(0);
+function suggest(c){const w=c.width,h=c.height;if(h/w>2.8)return{l:0,r:1,t:0,b:1};const p=c.getContext('2d').getImageData(0,0,w,h).data,e=new Array(w).fill(0);
  for(let y=Math.round(h*.2);y<h*.8;y+=3)for(let x=1;x<w;x++){const i=(y*w+x)*4;e[x]+=Math.min(60,Math.abs(p[i]-p[i-4])+Math.abs(p[i+1]-p[i-3])+Math.abs(p[i+2]-p[i-2]))}
  const top=(a,b)=>{let k=Math.round(w*a);for(let x=k;x<w*b;x++)if(e[x]>e[k])k=x;return k/w};let l=top(.1,.47),r=top(.53,.9);if(r-l<.08||r-l>.6){l=.38;r=.62}return{l,r,t:.04,b:.96}}
 function scut(max){const x=box.l*shot.width,y=box.t*shot.height,w=(box.r-box.l)*shot.width,h=(box.b-box.t)*shot.height,z=Math.min(1,max/h),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*z));c.height=Math.max(1,Math.round(h*z));c.getContext('2d').drawImage(shot,x,y,w,h,0,0,c.width,c.height);enhance(c);return c}
