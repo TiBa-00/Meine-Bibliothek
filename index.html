@@ -9,7 +9,10 @@
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
 <style>
-*{touch-action:manipulation}
+*{touch-action:pan-y}
+html,body,dialog{overflow-x:hidden;max-width:100%;overscroll-behavior-x:none}
+input,select,textarea{box-sizing:border-box;max-width:100%;min-width:0}
+input[type=range]{touch-action:none}
 :root{--bg:#1f0f12;--p1:#35191f;--p2:#2a1317;--wood:#5a3220;--panel:#2a1417;--dlg:#2a1a1c;--line:#7a5548;--text:#f8ead6;--hint:#e8c79c;--acc:#f0b565;--on:#2a1608}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);background-image:radial-gradient(var(--p1) 18%,transparent 19%),radial-gradient(var(--p2) 14%,transparent 15%);background-size:44px 56px,44px 56px;background-position:0 0,22px 28px;color:var(--text);font-family:Georgia,serif;padding:calc(env(safe-area-inset-top) + 10px) 0 96px;min-height:100vh}
@@ -144,7 +147,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 13</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 14</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -223,7 +226,7 @@ function cut(){const l=img.width*$('cl').value/100,r=img.width*$('cr').value/100
 function enhance(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height),p=d.data,h=new Array(256).fill(0);for(let i=0;i<p.length;i+=4)h[(p[i]*3+p[i+1]*6+p[i+2])/10|0]++;
  const n=p.length/4;let lo=0,hi=255,a=0;while(lo<255&&(a+=h[lo])<n*.01)lo++;a=0;while(hi>0&&(a+=h[hi])<n*.01)hi--;
  lo=Math.min(lo,30);hi=Math.max(hi,215);const f=255/(hi-lo);for(let i=0;i<p.length;i+=4)for(let j=0;j<3;j++)p[i+j]=(p[i+j]-lo)*f;x.putImageData(d,0,0)}
-$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{img=i;$('crop').hidden=false;cut();$('crop').scrollIntoView({block:'center'})};i.onerror=()=>{$('crop').hidden=true;alertText('Dieses Bild lässt sich nicht lesen.')};i.src=URL.createObjectURL(f)};
+$('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const z=Math.min(1,1600/i.width,1600/i.height),c=document.createElement('canvas');c.width=Math.round(i.width*z);c.height=Math.round(i.height*z);c.getContext('2d').drawImage(i,0,0,c.width,c.height);img=upright(c);$('crop').hidden=false;cut();$('crop').scrollIntoView({block:'center'})};i.onerror=()=>{$('crop').hidden=true;alertText('Dieses Bild lässt sich nicht lesen.')};i.src=URL.createObjectURL(f)};
 function alertText(x){$('msg').textContent=x}
 for(const id of ['cl','cr','ct','cb'])$(id).oninput=cut;
 for(const id of ['t','a','isbn'])$(id).oninput=link;
@@ -394,8 +397,14 @@ $('sort').onclick=()=>{sorting=!sorting;picked=null;$('sort').className=sorting?
 let rimg=null,cuts=[];
 TABS.forEach((n,i)=>$('rs').add(new Option(n,i)));
 $('orow').onclick=()=>{$('dm').close();rimg=null;$('rfile').value='';$('rbox').hidden=true;$('rsave').hidden=true;$('rmsg').textContent='';$('rs').value=Math.max(tab,0);$('ra').value='';$('rreihe').value='';$('rt').value=0;$('rb').value=0;$('drow').showModal()};
-$('rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const c=$('rcv'),z=Math.min(1,1400/i.width,1400/i.height);rimg=document.createElement('canvas');rimg.width=Math.round(i.width*z);rimg.height=Math.round(i.height*z);rimg.getContext('2d').drawImage(i,0,0,rimg.width,rimg.height);URL.revokeObjectURL(i.src);$('rbox').hidden=false;$('rsave').hidden=false;$('rmsg').textContent='';split()};i.onerror=()=>{$('rmsg').textContent='Dieses Bild lässt sich nicht lesen.'};i.src=URL.createObjectURL(f)};
+$('rfile').onchange=e=>{const f=e.target.files[0];if(!f)return;seen.clear();$('rtitel').replaceChildren();const i=new Image();i.onload=()=>{const c=$('rcv'),z=Math.min(1,1400/i.width,1400/i.height);rimg=document.createElement('canvas');rimg.width=Math.round(i.width*z);rimg.height=Math.round(i.height*z);rimg.getContext('2d').drawImage(i,0,0,rimg.width,rimg.height);URL.revokeObjectURL(i.src);rimg=upright(rimg);$('rbox').hidden=false;$('rsave').hidden=false;$('rmsg').textContent='';split()};i.onerror=()=>{$('rmsg').textContent='Dieses Bild lässt sich nicht lesen.'};i.src=URL.createObjectURL(f)};
 const count=()=>Math.max(1,Math.min(20,Math.round(+$('rn').value)||1));
+function upright(c){const s=Math.min(1,320/c.height),w=Math.max(8,Math.round(c.width*s)),h=Math.max(8,Math.round(c.height*s)),m=document.createElement('canvas');m.width=w;m.height=h;const x=m.getContext('2d');x.drawImage(c,0,0,w,h);const p=x.getImageData(0,0,w,h).data,pts=[];
+ for(let y=1;y<h-1;y++)for(let i=1;i<w-1;i++){const q=(y*w+i)*4,g=Math.abs(p[q+4]-p[q-4])+Math.abs(p[q+5]-p[q-3])+Math.abs(p[q+6]-p[q-2]);if(g>60)pts.push(i,y,Math.min(g,200))}
+ const score=a=>{const t=Math.tan(a*Math.PI/180),col=new Float64Array(w*3);for(let i=0;i<pts.length;i+=3)col[Math.round(pts[i]-(pts[i+1]-h/2)*t)+w]+=pts[i+2];return col.reduce((n,v)=>n+v*v,0)};
+ const flat=score(0);let best=0,top=flat;for(let a=-12;a<=12;a+=.5){const v=score(a);if(v>top){top=v;best=a}}
+ if(Math.abs(best)<.5||top<flat*1.06)return c;
+ const r=best*Math.PI/180,out=document.createElement('canvas'),cut=Math.round(Math.min(c.height*.08,c.width*Math.abs(Math.sin(r))/2));out.width=c.width;out.height=c.height-2*cut;const o=out.getContext('2d');o.translate(c.width/2,c.height/2-cut);o.rotate(r);o.drawImage(c,-c.width/2,-c.height/2);return out}
 function split(){const n=count(),w=rimg.width,h=rimg.height,p=rimg.getContext('2d').getImageData(0,0,w,h).data,e=new Array(w).fill(0);
  for(let y=Math.round(h*.15);y<h*.85;y+=3)for(let x=1;x<w;x++){const i=(y*w+x)*4;e[x]+=Math.min(60,Math.abs(p[i]-p[i-4])+Math.abs(p[i+1]-p[i-3])+Math.abs(p[i+2]-p[i-2]))}
  const strong=[...e.keys()].sort((a,b)=>e[b]-e[a]),limit=[...e].sort((a,b)=>a-b)[Math.floor(w*.9)],far=w/(n*2.2);cuts=[];
@@ -403,16 +412,16 @@ function split(){const n=count(),w=rimg.width,h=rimg.height,p=rimg.getContext('2
  if(cuts.length<2)cuts=[0,w];
  while(cuts.length<n+1){cuts.sort((a,b)=>a-b);let k=0;for(let i=1;i<cuts.length-1;i++)if(cuts[i+1]-cuts[i]>cuts[k+1]-cuts[k])k=i;cuts.push(Math.round((cuts[k]+cuts[k+1])/2))}
  cuts.sort((a,b)=>a-b);
- const old=[...$('rtitel').children].map(x=>x.value);$('rtitel').replaceChildren(...Array.from({length:n},(_,i)=>{const t=document.createElement('input');t.type='text';t.value=old[i]||'';t.placeholder='Titel Buch '+(i+1);t.setAttribute('aria-label','Titel Buch '+(i+1));return t}));show()}
+ const old=[...$('rtitel').children].map(x=>x.value);old.auto=[...$('rtitel').children].map(x=>x.dataset.auto);$('rtitel').replaceChildren(...Array.from({length:n},(_,i)=>{const t=document.createElement('input');t.type='text';t.value=old[i]||'';t.placeholder='Titel Buch '+(i+1);t.oninput=()=>{delete t.dataset.auto};if(t.value&&old.auto[i])t.dataset.auto=1;t.setAttribute('aria-label','Titel Buch '+(i+1));return t}));show();later()}
 function show(){const c=$('rcv'),x=c.getContext('2d'),h=rimg.height,t=h*$('rt').value/100,b=h*$('rb').value/100;c.width=rimg.width;c.height=h;x.drawImage(rimg,0,0);
  x.fillStyle='rgba(0,0,0,.6)';x.fillRect(0,0,c.width,t);x.fillRect(0,h-b,c.width,b);const lw=Math.max(3,c.width/150);
  for(const q of cuts){const px=Math.max(lw,Math.min(c.width-lw,q));x.fillStyle='#000';x.fillRect(px-lw,0,lw*2,h);x.fillStyle='#fff';x.fillRect(px-lw/2,0,lw,h)}}
 $('rn').onchange=()=>{if(rimg)split()};
-$('rt').oninput=$('rb').oninput=show;
-$('rcv').onclick=e=>{const r=$('rcv').getBoundingClientRect(),q=Math.round((e.clientX-r.left)/r.width*rimg.width);let k=0;cuts.forEach((c,i)=>{if(Math.abs(c-q)<Math.abs(cuts[k]-q))k=i});cuts[k]=q;cuts.sort((a,b)=>a-b);show()};
-$('rsave').onclick=()=>{const h=rimg.height,t=h*$('rt').value/100,hh=h-t-h*$('rb').value/100,added=[],au=$('ra').value.trim(),reihe=$('rreihe').value.trim(),where=$('rs').value,gruppe='g'+Date.now();
+$('rt').oninput=$('rb').oninput=()=>{show();later()};
+$('rcv').onclick=e=>{const r=$('rcv').getBoundingClientRect(),q=Math.round((e.clientX-r.left)/r.width*rimg.width);let k=0;cuts.forEach((c,i)=>{if(Math.abs(c-q)<Math.abs(cuts[k]-q))k=i});cuts[k]=q;cuts.sort((a,b)=>a-b);show();later()};
+$('rsave').onclick=()=>{ocrRun++;clearTimeout(timer);const h=rimg.height,t=h*$('rt').value/100,hh=h-t-h*$('rb').value/100,added=[],au=$('ra').value.trim(),reihe=$('rreihe').value.trim(),where=$('rs').value,gruppe='g'+Date.now();
  [...$('rtitel').children].forEach((inp,i)=>{const sw=cuts[i+1]-cuts[i];if(sw<8)return;const c=document.createElement('canvas'),z=Math.min(1,460/hh);c.width=Math.max(1,Math.round(sw*z));c.height=Math.round(hh*z);c.getContext('2d').drawImage(rimg,cuts[i],t,sw,hh,0,0,c.width,c.height);enhance(c);
-  const title=inp.value.trim(),k={id:Date.now()+i,gruppe,t:title||'Buch '+(i+1),a:au,reihe,s:where,spine:c.toDataURL('image/jpeg',.75),sr:c.width/c.height};k.sw=Math.min(60,Math.round(165*k.sr));if(!title)k.v11=1;else added.push(k);books.push(k);tidy(k)});
+  const title=inp.value.trim(),k={id:Date.now()+i,gruppe,t:title||'Buch '+(i+1),a:au||inp.dataset.au||'',reihe,s:where,spine:c.toDataURL('image/jpeg',.75),sr:c.width/c.height};k.sw=Math.min(60,Math.round(165*k.sr));if(!title)k.v11=1;else added.push(k);books.push(k);tidy(k)});
  if(tab>=0)tab=+where;save();$('drow').close();draw();
  (async()=>{for(const k of added){const u=await autoCover(k.t,k.a,'');if(u){k.cover=u;save();draw()}await fill(k);await new Promise(r=>setTimeout(r,3000))}})()};
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -422,6 +431,25 @@ function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIn
 function tidy(k){label(k);if(!k.reihe)return;const key=norm(k.reihe),m=books.filter(b=>!b.deko&&b.reihe&&norm(b.reihe)===key&&String(b.s)===String(k.s));if(m.length<2)return;
  const at=books.indexOf(m[0]),sorted=[...m].sort((a,b)=>(+a.band||999)-(+b.band||999));books=books.filter(b=>!m.includes(b));books.splice(at,0,...sorted)}
 try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k of [...books])if(!k.deko)tidy(k);save();localStorage.setItem('bib-sortiert','1');draw()}}catch(e){}
+let ocr=null,ocrRun=0,timer=0;const seen=new Map();
+function library(){return ocr||(ocr=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=no;document.head.append(sc)})
+ .then(async()=>{const w=await Tesseract.createWorker(['eng','deu']);return w}).catch(e=>{ocr=null;throw e}))}
+function turned(x0,x1,y0,h,dir,inv){const w=x1-x0,z=Math.min(4,1400/h),c=document.createElement('canvas');c.width=Math.round(h*z);c.height=Math.round(w*z);const x=c.getContext('2d');x.translate(c.width/2,c.height/2);x.rotate(dir*Math.PI/2);x.drawImage(rimg,x0,y0,w,h,-w*z/2,-h*z/2,w*z,h*z);x.setTransform(1,0,0,1,0,0);
+ // grey, and dark letters on light ground (iOS has no canvas filter)
+ const d=x.getImageData(0,0,c.width,c.height),p=d.data;let sum=0;for(let i=0;i<p.length;i+=4){const g=(p[i]*3+p[i+1]*6+p[i+2])/10;p[i]=p[i+1]=p[i+2]=g;sum+=g}
+ if((sum/(p.length/4)<128)!==inv)for(let i=0;i<p.length;i+=4)p[i]=p[i+1]=p[i+2]=255-p[i];x.putImageData(d,0,0);return c}
+async function words(x0,x1,y0,h){const w=await library();let best=[],top=0;let mode='';for(const [dir,inv,m] of [[-1,false,'11'],[1,false,'11'],[-1,false,'6'],[1,false,'6'],[-1,true,'6'],[1,true,'6']]){if(m!==mode)await w.setParameters({tessedit_pageseg_mode:mode=m});const {data}=await w.recognize(turned(x0,x1,y0,h,dir,inv)),l=(data.words||[]).map(x=>({t:x.text.replace(/[^\p{L}\p{N}'’&-]/gu,''),c:x.confidence})).filter(x=>x.t.length>1&&x.c>45),sum=l.reduce((n,x)=>n+x.c*x.t.length,0);if(sum>top){top=sum;best=l}if(sum>600)break}return best}
+async function guess(list){if(!list.length)return null;const have=list.map(x=>norm(x.t)).filter(Boolean),all=have.join(''),fits=t=>{const p=String(t).split(/\s+/).map(norm).filter(x=>x.length>1);return p.length?p.filter(x=>have.includes(x)||x.length>3&&all.includes(x)).length/p.length:0};
+ for(const s of KNOWN)for(const t of s.titles)if(fits(t)>=.6&&norm(t).length>6)return {t,a:s.a};
+ try{const r=await apple('search?media=ebook&country=de&limit=10&term='+encodeURIComponent(list.map(x=>x.t).slice(0,6).join(' ')));
+  const hit=r.map(x=>({t:clean(x.trackName||''),a:x.artistName||''})).map(x=>({...x,f:fits(x.t),g:fits(x.a)})).filter(x=>x.t&&x.f>=.6&&(x.g>0||norm(x.t).length>7)).sort((a,b)=>b.f+b.g-a.f-a.g)[0];if(hit)return hit}catch(e){}
+ const raw=list.filter(x=>x.c>65&&x.t.length>2).map(x=>x.t).join(' ');return raw?{t:raw,a:''}:null}
+function later(){clearTimeout(timer);const n=++ocrRun;timer=setTimeout(()=>recognise(n),900)}
+async function recognise(n){if(!rimg||!$('drow').open)return;const h=rimg.height,y0=h*$('rt').value/100,hh=h-y0-h*$('rb').value/100,inputs=[...$('rtitel').children],edges=cuts.slice();
+ try{for(let i=0;i<inputs.length;i++){const t=inputs[i];if(t.value&&!t.dataset.auto)continue;const key=[edges[i],edges[i+1],Math.round(y0),Math.round(hh)].join();
+   if(!seen.has(key)){$('rmsg').textContent='Lese Titel '+(i+1)+' von '+inputs.length+' … (beim ersten Mal dauert es länger)';if(edges[i+1]-edges[i]<8)continue;const g=await guess(await words(edges[i],edges[i+1],y0,hh));if(n!==ocrRun)return;seen.set(key,g)}
+   if(n!==ocrRun)return;const g=seen.get(key);if(t.value&&!t.dataset.auto)continue;t.value=g?g.t:'';t.dataset.auto=1;t.dataset.au=g?g.a:''}
+  $('rmsg').textContent='Bitte Titel prüfen und leere Felder ergänzen.'}catch(e){if(n===ocrRun)$('rmsg').textContent='Die Texterkennung ist gerade nicht erreichbar. Bitte Titel eintippen.'}}
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const same=books.filter(x=>tab<0||x.s==cur.s),o=same[same.indexOf(cur)+ +b.dataset.m];if(!o)return;const i=books.indexOf(cur),j=books.indexOf(o);books[i]=o;books[j]=cur;redraw()});
 $('ddel').onclick=()=>{books=books.filter(x=>x!==cur);$('de').close();redraw()};
