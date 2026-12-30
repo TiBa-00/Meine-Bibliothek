@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=21">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -31,10 +31,13 @@
 <p class="hint" id="sstate" aria-live="polite"></p>
 <div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
 <div id="serie"></div>
+<div id="vor"><label>Buchrücken-Vorschläge</label>
+<div id="vsetup"><p class="hint">Für Vorschläge braucht die App einen eigenen, kostenlosen Schlüssel von serper.dev (Google-Bilder) oder tavily.com. <a href="https://serper.dev/signup" target="_blank" rel="noopener">Bei serper.dev anmelden</a>. Titel und Autor gehen dann an diesen Dienst, die Bildadressen an wsrv.nl.</p><input type="text" id="vkey" placeholder="Schlüssel hier einfügen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Suchschlüssel"><div class="row" style="padding-top:8px"><button type="button" id="vsave">Schlüssel speichern</button></div></div>
+<div class="row"><button type="button" id="vgo" class="on">Vorschläge suchen</button><button type="button" id="vchange">Schlüssel entfernen</button></div><p class="hint" id="vmsg" aria-live="polite"></p><div id="vlist"></div></div>
 <div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Foto vom Buchrücken</button></div>
 <div class="row" style="padding-top:8px"><a class="btn" id="gspine" target="_blank" rel="noopener">🔎 Buchrücken bei Google suchen</a></div>
 <p class="hint">Bei Google das passende Bild lange drücken → „Kopieren“, dann hier einfügen.</p>
-<div class="row"><button type="button" id="paste">📋 Kopiertes Bild einfügen</button></div><p class="hint" id="pmsg" aria-live="polite"></p>
+<div class="row"><button type="button" id="paste">📋 Kopiertes Bild einfügen</button></div><input type="text" id="pfield" placeholder="oder hier lange drücken → Einsetzen" aria-label="Bild einsetzen" inputmode="none"><p class="hint" id="pmsg" aria-live="polite"></p>
 <input type="file" id="sfile" accept="image/*" aria-label="Foto vom Buchrücken" hidden>
 <div id="sbox" hidden><p class="hint">Zieh den Rahmen an den Ecken genau um den Buchrücken.</p><div id="swrap"><canvas id="sphoto"></canvas><div id="sframe"><i data-c="lt"></i><i data-c="rt"></i><i data-c="lb"></i><i data-c="rb"></i></div></div><p class="hint">So steht er im Regal:</p><canvas id="sprev"></canvas><div class="row"><button type="button" id="sdrop">Foto verwerfen</button></div><p class="hint" id="smsg" aria-live="polite"></p></div>
 <div id="viewrow"><label for="ansicht">Dieses Buch zeigen als</label><select id="ansicht"><option value="">Wie alle anderen</option><option value="ruecken">Buchrücken</option><option value="schraeg">Schräg, mit Cover</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select></div>
@@ -67,7 +70,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 20</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 21</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -457,5 +460,6 @@ $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 addEventListener('resize',draw);
 draw();
 </script>
+<script src="spine.js?v=21"></script>
 </body>
 </html>
