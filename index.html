@@ -2,13 +2,14 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Meine Bibliothek</title>
 <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
 <style>
+*{touch-action:manipulation}
 :root{--bg:#1f0f12;--p1:#35191f;--p2:#2a1317;--wood:#5a3220;--panel:#2a1417;--dlg:#2a1a1c;--line:#7a5548;--text:#f8ead6;--hint:#e8c79c;--acc:#f0b565;--on:#2a1608}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);background-image:radial-gradient(var(--p1) 18%,transparent 19%),radial-gradient(var(--p2) 14%,transparent 15%);background-size:44px 56px,44px 56px;background-position:0 0,22px 28px;color:var(--text);font-family:Georgia,serif;padding:calc(env(safe-area-inset-top) + 10px) 0 96px;min-height:100vh}
@@ -95,7 +96,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
 <p class="hint" id="sum"></p>
-<p class="hint" id="sorthint" hidden>Buch ziehen, oder antippen und dann den Zielplatz antippen. Zum Beenden wieder ⇄.</p>
+<p class="hint" id="sorthint" hidden>Buch ziehen, oder antippen und dann den Zielplatz antippen, auch auf einem leeren Regalboden. Zum Beenden wieder ⇄.</p>
 <div id="shelves"></div>
 <p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
 <nav id="nav"></nav>
@@ -143,7 +144,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 12</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="obak">Sicherung</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 13</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -173,11 +174,11 @@ function draw(){
  const high=k=>small?Math.round(H*spineHeight(k)/174):Math.round(spineHeight(k)*z),thick=k=>k.spine?wide(k):small?Math.round(22*thickness(k)):Math.round(spineWidth(k)*z),wide=k=>k.spine?Math.max(10,Math.min(small?Math.round(cw*1.3):60,Math.round(high(k)*(k.sr||(k.sw||40)/165)))):small?Math.round(cw*thickness(k)):Math.round(spineWidth(k)*z);
  const modeOf=k=>{const v=k.ansicht||stand;return v==='schraeg'&&!k.cover?'ruecken':v};
  const units=[];
- for(const k of list){if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
+ for(const k of list){if(k.deko==='umbruch'){units.push({m:'umbruch',k:[k],w:0});continue}if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
   const m=modeOf(k),h=high(k),t=thick(k);
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
   else units.push({m,k:[k],w:m==='cover'?cw:m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
- for(const u of units){const w=u.w+3;if(used+w>max+3&&used){rows.push([]);used=0}rows.at(-1).push(u);used+=w}
+ for(const u of units){if(u.m==='umbruch'){rows.push([]);used=0;continue}const w=u.w+3;if(used+w>max+3&&used){rows.push([]);used=0}rows.at(-1).push(u);used+=w}
  while(rows.length<(small?5:3))rows.push([]);
  const click=(el,k)=>{el.dataset.id=k.id;el.setAttribute('aria-label',k.t);el.onclick=()=>open(k);return el};
  const make=(u,i,r)=>{const k=u.k[0];
@@ -203,7 +204,7 @@ function spine(k,tag,z=1,W,H){const e=document.createElement(tag);e.className='b
  else{e.classList.add('plain');e.style.background=COLORS[hash(k.t)%6]}
  const t=document.createElement('span');t.textContent=k.t;t.style.fontSize=Math.max(8,Math.min(W<30?10:W<45?11:14,Math.floor(H*.66*(W<28?1:1.8)/(k.t.length*.55))))+'px';e.append(t);
  return e}
-const onTab=b=>tab<0||b.s==tab;
+const onTab=b=>b.deko==='umbruch'?b.s==tab:tab<0||b.s==tab;
 function picture(src){const m=new Image();m.src=src;m.alt='';return m}
 function link(){$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
 function open(k){stopScan();$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
@@ -233,7 +234,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const k=cur||{id:Date.now()},fresh=
  if(!fresh){k.st=stars;k.fertig=$('fertig').value;if(String(k.s)==='0'&&before!=='0'&&!k.fertig)k.fertig=today()}
  if(hit&&!k.reihe){k.reihe=hit.reihe;k.band=hit.band}
  if(found)k.cover=found;if(!$('ausschnitt').hidden){k.cx=cx;k.cy=cy;k.ohne=$('ohne').checked}if(img){k[$('kind').value]=$('cv').toDataURL('image/jpeg',.82);if($('kind').value==='spine'){k.sr=$('cv').width/$('cv').height;k.sw=Math.min(60,Math.round(165*k.sr))}}
- if(fresh)books.push(k);if(tab>=0)tab=+k.s;save();$('dlg').close();draw();
+ if(fresh){books.push(k);tidy(k)}if(tab>=0)tab=+k.s;save();$('dlg').close();draw();
  if(!k.cover){const u=await autoCover(k.t,k.a,n);if(u){k.cover=u;save();draw()}}fill(k)};
 $('del').onclick=()=>{if(!sure){sure=true;$('del').textContent='Wirklich löschen?';return}books=books.filter(b=>b!==cur);save();$('dlg').close();draw()};
 let found=null;
@@ -279,13 +280,13 @@ function records(xml){const x=new DOMParser().parseFromString(xml,'text/xml');
   const f=(tag,code)=>{for(const d of r.getElementsByTagNameNS('*','datafield'))if(d.getAttribute('tag')===tag)for(const c of d.getElementsByTagNameNS('*','subfield'))if(c.getAttribute('code')===code)return c.textContent.replace(/[\u0098\u009c]/g,'').trim();return ''};
   const raw=f('800','t')||f('830','a')||f('490','a'),num=(f('800','v')||f('830','v')||f('490','v')||(raw.match(/(\d+)\. Band/)||[])[1]||'').match(/\d+/);
   return {t:f('245','a'),isbn:f('020','a').replace(/[^0-9]/g,''),reihe:raw.replace(/.*\d+\. Band der /i,'').replace(/[- ](Reihe|Serie)$/i,''),key:skey(raw),band:num?+num[0]:'',pt:(f('300','a').match(/(\d+) Seiten/)||[])[1]||''}})}
-const KNOWN=[{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'}];
+const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['Mile High','The Right Move','Caught Up','Play Along','Rewind It Back']},{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'}];
 function known(t,reihe){const x=norm(t||''),r=norm(reihe||'');
  for(const k of KNOWN){const i=k.titles.findIndex(n=>x.startsWith(norm(n)));
   if(i<0&&!k.also.some(n=>r.includes(norm(n))||x.startsWith(norm(n))))continue;
   const list=k.titles.map((t,j)=>({t,band:j+1,isbn:'',pt:''}));return {reihe:k.reihe,a:k.a,note:k.note,list,own:list[i]}}
  return null}
-async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed)return fixed;const last=a.split(',')[0].trim().split(' ').pop();if(!last)return null;
+async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed&&(!a||lastName(a)===lastName(fixed.a)))return fixed;const last=a.split(',')[0].trim().split(' ').pop();if(!last)return null;
  const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&query='+encodeURIComponent('per="'+last.replace(/"/g,'')+'" and spr=ger'));if(!r.ok)throw 0;
  const all=records(await r.text());
  const me=reihe?{reihe,key:skey(reihe)}:all.find(x=>x.key&&n&&x.isbn===n)||all.find(x=>x.key&&t&&norm(x.t)===norm(t));
@@ -297,7 +298,7 @@ function showSeries(box,s,a){a=s.a||a;box.replaceChildren();const h=document.cre
  for(const x of s.list){const row=document.createElement('div'),l=document.createElement('span'),b=document.createElement('button');row.className='part';b.type='button';l.textContent=x.band+'. '+x.t;
   const has=()=>books.some(k=>!k.deko&&(norm(k.t||'').startsWith(norm(x.t))||(x.isbn&&k.isbn===x.isbn)));
   const set=()=>{const h=has();b.textContent=h?'✓ im Regal':'+ Regal';b.disabled=h};set();
-  b.onclick=async()=>{const k={id:Date.now(),t:x.t,a,isbn:x.isbn,pt:x.pt,reihe:s.reihe,band:x.band,s:$('dlg').open?$('s').value:String(Math.max(tab,0))};books.push(k);save();set();draw();const u=await autoCover(x.t,a,x.isbn);if(u){k.cover=u;save();draw()}fill(k)};
+  b.onclick=async()=>{const k={id:Date.now(),t:x.t,a,isbn:x.isbn,pt:x.pt,reihe:s.reihe,band:x.band,s:$('dlg').open?$('s').value:String(Math.max(tab,0))};books.push(k);tidy(k);save();set();draw();const u=await autoCover(x.t,a,x.isbn);if(u){k.cover=u;save();draw()}fill(k)};
   row.append(l,b);box.append(row)}
  if(s.note){const p=document.createElement('p');p.className='hint';p.textContent=s.note;box.append(p)}}
 let hit=null,round=0;
@@ -365,7 +366,8 @@ async function fill(k){if(k.v11||k.deko||!k.t)return;const n=String(k.isbn||'').
 for(const b of books)if(b.r&&b.st==null)b.st=b.r/2;
 (async()=>{for(const b of [...books]){if(b.deko||b.v11)continue;await fill(b);await new Promise(r=>setTimeout(r,3000))}})();
 let sorting=false,picked=null;
-function moveTo(id,target,after){const a=books.find(b=>b.id==id),t=books.find(b=>b.id==target);if(!a||!t||a===t)return;const j=books.indexOf(t);books.splice(books.indexOf(a),1);books.splice(after?books.indexOf(t)+1:j,0,a);save()}
+function cleanup(){books=books.filter((b,i)=>b.deko!=='umbruch'||books.slice(i+1).some(x=>x.deko!=='umbruch'&&(b.s<0||x.s==b.s)))}
+function moveTo(id,target,after){const a=books.find(b=>b.id==id),t=books.find(b=>b.id==target);if(!a||!t||a===t)return;const j=books.indexOf(t);books.splice(books.indexOf(a),1);books.splice(after?books.indexOf(t)+1:j,0,a);cleanup();save()}
 function arrange(){for(const el of $('shelves').querySelectorAll('[data-id]')){el.classList.add('movable');if(el.dataset.id==picked)el.classList.add('picked');let x0,y0,drag=false,down=false;
   el.onclick=null;
   el.onpointerdown=e=>{down=true;drag=false;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId)};
@@ -376,8 +378,17 @@ function arrange(){for(const el of $('shelves').querySelectorAll('[data-id]')){e
    else if(picked&&picked!=id){moveTo(picked,id);picked=null}else picked=picked?null:id;draw()}}
  for(const sh of $('shelves').children)sh.onclick=e=>{if(e.target===sh&&picked){drop(picked,sh);picked=null;draw()}}}
 function drop(id,at){if(!at)return;const t=at.closest('[data-id]');if(t){moveTo(id,t.dataset.id);return}
- const sh=at.closest('.shelf');if(!sh)return;const all=[...$('shelves').querySelectorAll('[data-id]')];let last=null;
- for(const s of $('shelves').children){for(const x of s.querySelectorAll('[data-id]'))last=x;if(s===sh)break}if(last&&last.dataset.id!=id)moveTo(id,last.dataset.id,true)}
+ const sh=at.closest('.shelf');if(!sh)return;const r=[...$('shelves').children].indexOf(sh),a=books.find(b=>b.id==id);if(!a||r<0)return;
+ // lay the shelves out without the moved book, then put it on shelf r
+ const before=books.slice();books.splice(books.indexOf(a),1);draw();
+ const rows=[...$('shelves').children].map(s=>[...s.querySelectorAll('[data-id]')]);
+ let L=r;while(L>=0&&!(rows[L]||[]).length)L--;
+ const last=L>=0?books.find(b=>b.id==rows[L].at(-1).dataset.id):null;
+ if(tab<0&&a.deko==='umbruch'){books=before;return}
+ let p=last?books.indexOf(last)+1:0;const need=r-Math.max(L,0);let have=0;
+ while(have<need&&books[p]&&books[p].deko==='umbruch'&&onTab(books[p])){p++;have++}
+ for(;have<need;have++)books.splice(p++,0,{id:Date.now()+have+Math.random(),deko:'umbruch',s:String(tab)});
+ books.splice(p,0,a);cleanup();save()}
 $('sort').onclick=()=>{sorting=!sorting;picked=null;$('sort').className=sorting?'on':'';$('sorthint').hidden=!sorting;draw()};
 // photo of a whole row
 let rimg=null,cuts=[];
@@ -401,9 +412,16 @@ $('rt').oninput=$('rb').oninput=show;
 $('rcv').onclick=e=>{const r=$('rcv').getBoundingClientRect(),q=Math.round((e.clientX-r.left)/r.width*rimg.width);let k=0;cuts.forEach((c,i)=>{if(Math.abs(c-q)<Math.abs(cuts[k]-q))k=i});cuts[k]=q;cuts.sort((a,b)=>a-b);show()};
 $('rsave').onclick=()=>{const h=rimg.height,t=h*$('rt').value/100,hh=h-t-h*$('rb').value/100,added=[],au=$('ra').value.trim(),reihe=$('rreihe').value.trim(),where=$('rs').value,gruppe='g'+Date.now();
  [...$('rtitel').children].forEach((inp,i)=>{const sw=cuts[i+1]-cuts[i];if(sw<8)return;const c=document.createElement('canvas'),z=Math.min(1,460/hh);c.width=Math.max(1,Math.round(sw*z));c.height=Math.round(hh*z);c.getContext('2d').drawImage(rimg,cuts[i],t,sw,hh,0,0,c.width,c.height);enhance(c);
-  const title=inp.value.trim(),k={id:Date.now()+i,gruppe,t:title||'Buch '+(i+1),a:au,reihe,s:where,spine:c.toDataURL('image/jpeg',.75),sr:c.width/c.height};k.sw=Math.min(60,Math.round(165*k.sr));if(!title)k.v11=1;else added.push(k);books.push(k)});
+  const title=inp.value.trim(),k={id:Date.now()+i,gruppe,t:title||'Buch '+(i+1),a:au,reihe,s:where,spine:c.toDataURL('image/jpeg',.75),sr:c.width/c.height};k.sw=Math.min(60,Math.round(165*k.sr));if(!title)k.v11=1;else added.push(k);books.push(k);tidy(k)});
  if(tab>=0)tab=+where;save();$('drow').close();draw();
  (async()=>{for(const k of added){const u=await autoCover(k.t,k.a,'');if(u){k.cover=u;save();draw()}await fill(k);await new Promise(r=>setTimeout(r,3000))}})()};
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+const lastName=x=>norm(String(x||'').trim().split(/\s+/).pop());
+function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIndex(t=>norm(k.t||'').startsWith(norm(t)));if(i>=0&&(!k.a||lastName(k.a)===lastName(s.a))){k.reihe=s.reihe;k.band=i+1;return}}}
+function tidy(k){label(k);if(!k.reihe)return;const key=norm(k.reihe),m=books.filter(b=>!b.deko&&b.reihe&&norm(b.reihe)===key&&String(b.s)===String(k.s));if(m.length<2)return;
+ const at=books.indexOf(m[0]),sorted=[...m].sort((a,b)=>(+a.band||999)-(+b.band||999));books=books.filter(b=>!m.includes(b));books.splice(at,0,...sorted)}
+try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k of [...books])if(!k.deko)tidy(k);save();localStorage.setItem('bib-sortiert','1');draw()}}catch(e){}
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const same=books.filter(x=>tab<0||x.s==cur.s),o=same[same.indexOf(cur)+ +b.dataset.m];if(!o)return;const i=books.indexOf(cur),j=books.indexOf(o);books[i]=o;books[j]=cur;redraw()});
 $('ddel').onclick=()=>{books=books.filter(x=>x!==cur);$('de').close();redraw()};
