@@ -90,6 +90,10 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 .spine img{width:100%;object-fit:cover}
 #mein:focus{outline:none}
 #rwrap canvas{width:100%;max-height:none}#rtitel input{margin-top:6px}
+.movable *{touch-action:none;pointer-events:none}
+#movebar{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:10px;z-index:20}
+#movebar[hidden]{display:none}
+#movebar button{box-shadow:0 4px 14px rgba(0,0,0,.6)}
 .movable{touch-action:none;cursor:grab;position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .movable img{pointer-events:none}
 .gap.movable{outline:2px dashed var(--line)}
@@ -99,9 +103,10 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
 <p class="hint" id="sum"></p>
-<p class="hint" id="sorthint" hidden>Buch ziehen, oder antippen und dann den Zielplatz antippen, auch auf einem leeren Regalboden. Zum Beenden wieder ⇄.</p>
+<p class="hint" id="sorthint" hidden>Buch antippen, dann „Reihe tiefer“ oder „Reihe höher“. Oder einen anderen Platz antippen oder ziehen. Zum Beenden wieder ⇄.</p>
 <div id="shelves"></div>
 <p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
+<div id="movebar" hidden><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button></div>
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="f">
 <div id="mein" tabindex="-1"><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button></div>
@@ -147,7 +152,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 15</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 16</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -192,7 +197,7 @@ function draw(){
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
   const el=spine(k,'button',z,wide(k),high(k));if(u.m==='lean'&&i&&(i%3===2||i===r.length-1&&i%3===1))el.classList.add('lean');return click(el,k)};
  $('shelves').replaceChildren(...rows.map(r=>{const sh=document.createElement('div');sh.className='shelf '+size;
-  r.forEach((u,i)=>sh.append(make(u,i,r)));return sh}));if(sorting)arrange()}
+  r.forEach((u,i)=>sh.append(make(u,i,r)));return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'))}
 const CX=10,CY=93;
 const COLORS=['#6e1f1f','#1f3f5a','#2f4a2a','#4a2a55','#7a5220','#23232b'];
 const hash=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -373,6 +378,7 @@ function cleanup(){books=books.filter((b,i)=>b.deko!=='umbruch'||books.slice(i+1
 function moveTo(id,target,after){const a=books.find(b=>b.id==id),t=books.find(b=>b.id==target);if(!a||!t||a===t)return;const j=books.indexOf(t);books.splice(books.indexOf(a),1);books.splice(after?books.indexOf(t)+1:j,0,a);cleanup();save()}
 function arrange(){for(const el of $('shelves').querySelectorAll('[data-id]')){el.classList.add('movable');if(el.dataset.id==picked)el.classList.add('picked');let x0,y0,drag=false,down=false;
   el.onclick=null;
+  el.ontouchmove=e=>e.preventDefault();
   el.onpointerdown=e=>{down=true;drag=false;x0=e.clientX;y0=e.clientY;el.setPointerCapture(e.pointerId)};
   el.onpointermove=e=>{if(!down)return;const dx=e.clientX-x0,dy=e.clientY-y0;if(Math.hypot(dx,dy)>8)drag=true;if(drag){el.style.translate=dx+'px '+dy+'px';el.style.zIndex=9}};
   el.onpointercancel=()=>{down=false;el.style.translate=''};
@@ -392,6 +398,8 @@ function drop(id,at){if(!at)return;const t=at.closest('[data-id]');if(t){moveTo(
  while(have<need&&books[p]&&books[p].deko==='umbruch'&&onTab(books[p])){p++;have++}
  for(;have<need;have++)books.splice(p++,0,{id:Date.now()+have+Math.random(),deko:'umbruch',s:String(tab)});
  books.splice(p,0,a);cleanup();save()}
+function shift(d){const el=$('shelves').querySelector('.picked');if(!el)return;const r=[...$('shelves').children].indexOf(el.closest('.shelf'))+d;if(r<0)return;const id=picked;drop(id,$('shelves').children[r]);picked=id;draw();$('shelves').querySelector('.picked')?.scrollIntoView({block:'nearest'})}
+$('rowup').onclick=()=>shift(-1);$('rowdown').onclick=()=>shift(1);
 $('sort').onclick=()=>{sorting=!sorting;picked=null;$('sort').className=sorting?'on':'';$('sorthint').hidden=!sorting;draw()};
 // photo of a whole row
 let rimg=null,cuts=[];
