@@ -221,11 +221,10 @@ $('close').onclick=()=>$('dlg').close();
 $('add').onclick=()=>open(null);
 $('view').onclick=()=>{covers=!covers;$('view').textContent='Ansicht: '+(covers?'Cover':'Buchrücken');$('dm').close();draw()};
 const thumb=id=>'https://cdn.polyhaven.com/asset_img/thumbs/'+id+'.png?height=300';
-const DEKO={plant:['Topfpflanze','potted_plant_01'],fern:['Grünpflanze','potted_plant_02'],succ:['Kleine Pflanze','potted_plant_04'],hang:['Anthurie','anthurium_botany_01'],
-vase:['Keramikvase','ceramic_vase_01'],tulip:['Antike Vase','antique_ceramic_vase_01'],jar:['Messingvase','brass_vase_01'],crystal:['Vase rund','ceramic_vase_03'],
+const DEKO={plant:['Topfpflanze','potted_plant_01'],fern:['Grünpflanze','potted_plant_02'],succ:['Kleine Pflanze','potted_plant_04'],vase:['Keramikvase','ceramic_vase_01'],tulip:['Antike Vase','antique_ceramic_vase_01'],jar:['Messingvase','brass_vase_01'],crystal:['Weiße Vase','ceramic_vase_03'],
 candle:['Kerzenleuchter','brass_candleholders',1],lantern:['Laterne','Lantern_01',1],lamp:['Schreibtischlampe','desk_lamp_arm_01',1],
-clock:['Wecker','alarm_clock_01'],cat:['Katzenfigur','concrete_cat_statue'],elephant:['Holzelefant','carved_wooden_elephant'],frame:['Bilderrahmen','fancy_picture_frame_01'],mug:['Messingkelche','brass_goblets'],stack:['Deko-Bücher','decorative_book_set_01']};
-const OLD={mantel:'clock',hour:'mug',globe:'jar'};for(const k of books)if(OLD[k.deko])k.deko=OLD[k.deko];
+clock:['Wecker','alarm_clock_01'],cat:['Katzenfigur','concrete_cat_statue'],elephant:['Holzelefant','carved_wooden_elephant'],frame:['Bilderrahmen','fancy_picture_frame_01'],mug:['Messingkelche','brass_goblets']};
+const OLD={mantel:'clock',hour:'mug',globe:'jar',hang:'plant',stack:'frame'};for(const k of books)if(OLD[k.deko])k.deko=OLD[k.deko];
 const redraw=()=>{save();draw()};
 const addDeko=x=>{books.push({id:Date.now(),s:Math.max(tab,0),...x});$('dd').close();redraw()};
 for(const [key,d] of Object.entries(DEKO)){const b=document.createElement('button'),l=document.createElement('span'),m=picture(thumb(d[1]));m.loading='lazy';b.type='button';l.textContent=d[0];b.append(m,l);b.onclick=()=>addDeko({deko:key});$('pick').append(b)}
