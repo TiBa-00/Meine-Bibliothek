@@ -70,7 +70,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 25</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 26</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -122,7 +122,7 @@ const CX=10,CY=93;
 const COLORS=['#6e1f1f','#1f3f5a','#2f4a2a','#4a2a55','#7a5220','#23232b'];
 const hash=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
 const spineWidth=k=>Math.round(44*thickness(k));
-const spineHeight=k=>158+hash(String(k.a||'').trim().split(/\s+/).pop().toLowerCase()||k.reihe||k.gruppe||k.t)%5*4;
+const spineHeight=()=>174;
 const thickness=k=>Math.max(.62,Math.min(1.2,.45+(+k.pt||350)/1100));
 function spine(k,tag,z=1,W,H){const e=document.createElement(tag);e.className='book';
  W=W||Math.round(spineWidth(k)*z);H=H||Math.round(spineHeight(k)*z);e.style.height=H+'px';
