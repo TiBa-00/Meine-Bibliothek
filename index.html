@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=27">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -31,9 +31,6 @@
 <p class="hint" id="sstate" aria-live="polite"></p>
 <div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
 <div id="serie"></div><div class="row"><button type="button" id="newser">＋ Reihe selbst anlegen</button></div>
-<div id="vor"><label>Buchrücken-Vorschläge</label>
-<div id="vsetup"><p class="hint">Für Vorschläge braucht die App einen eigenen, kostenlosen Schlüssel von serper.dev (Google-Bilder) oder tavily.com. <a href="https://serper.dev/signup" target="_blank" rel="noopener">Bei serper.dev anmelden</a>. Titel und Autor gehen dann an diesen Dienst, die Bildadressen an wsrv.nl.</p><input type="text" id="vkey" placeholder="Schlüssel hier einfügen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Suchschlüssel"><div class="row" style="padding-top:8px"><button type="button" id="vsave">Schlüssel speichern</button></div></div>
-<div class="row"><button type="button" id="vgo" class="on">Vorschläge suchen</button><button type="button" id="vchange">Schlüssel entfernen</button></div><p class="hint" id="vmsg" aria-live="polite"></p><div id="vlist"></div></div>
 <div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Foto vom Buchrücken</button></div>
 <div class="row" style="padding-top:8px"><a class="btn" id="gspine" target="_blank" rel="noopener">🔎 Buchrücken bei Google suchen</a></div>
 <p class="hint">Bei Google das passende Bild lange drücken → „Kopieren“, dann hier einfügen.</p>
@@ -70,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 26</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 27</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -101,18 +98,18 @@ function draw(){
  $('shelves').style.setProperty('--h',H+'px');
  const high=k=>small?Math.round(H*spineHeight(k)/174):Math.round(spineHeight(k)*z),thick=k=>k.spine?wide(k):small?Math.round(22*thickness(k)):Math.round(spineWidth(k)*z),wide=k=>k.spine?Math.max(10,Math.min(small?Math.round(cw*1.3):60,Math.round(high(k)*(k.sr||(k.sw||40)/165)))):small?Math.round(cw*thickness(k)):Math.round(spineWidth(k)*z);
  const modeOf=k=>{const v=k.ansicht||stand;return v==='schraeg'&&!k.cover?'ruecken':v};
- const units=[];
+ const units=[],tall=stand!=='cover'||list.some(k=>!k.deko&&modeOf(k)!=='cover'),cov=k=>tall?Math.round(high(k)/1.52):cw;
  for(const k of list){if(k.deko==='umbruch'){units.push({m:'umbruch',k:[k],w:0});continue}if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
   const m=modeOf(k),h=high(k),t=thick(k);
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
-  else units.push({m,k:[k],w:m==='cover'?cw:m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
+  else units.push({m,k:[k],w:m==='cover'?cov(k):m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
  for(const u of units){if(u.m==='umbruch'){rows.push([]);used=0;continue}const w=u.w+3;if(used+w>max+3&&used){rows.push([]);used=0}rows.at(-1).push(u);used+=w}
  while(rows.length<(small?5:3))rows.push([]);
  const click=(el,k)=>{el.dataset.id=k.id;el.setAttribute('aria-label',k.t);el.onclick=()=>open(k);return el};
  const make=(u,i,r)=>{const k=u.k[0];
   if(u.m==='deko'&&k.deko==='leer'){const el=document.createElement('button');el.className='gap';el.setAttribute('aria-label','Lücke');el.style.width=u.w+'px';el.dataset.id=k.id;el.onclick=()=>{cur=k;$('dname').textContent='Lücke';$('de').showModal()};return el}
   if(u.m==='deko'){const d=DEKO[k.deko]||DEKO.vase,name=k.deko==='foto'?'Eigene Deko':d[0],el=document.createElement('button');el.className='deko'+(k.deko!=='foto'&&d[2]?' glow':'');el.dataset.id=k.id;el.setAttribute('aria-label',name);el.style.width=u.w+'px';el.append(picture(k.deko==='foto'?k.img:thumb(d[1])));el.onclick=()=>{cur=k;$('dname').textContent=name;$('de').showModal()};return el}
-  if(u.m==='cover'){const el=document.createElement('button');el.className='book cover';el.style.width=cw+'px';el.style.height=Math.round(cw*1.52)+'px';if(k.cover)el.append(picture(k.cover));else{el.style.background=COLORS[hash(k.t)%6];const t=document.createElement('span');t.textContent=k.t;el.append(t)}return click(el,k)}
+  if(u.m==='cover'){const el=document.createElement('button');el.className='book cover';el.style.width=cov(k)+'px';el.style.height=(tall?high(k):Math.round(cw*1.52))+'px';if(k.cover)el.append(picture(k.cover));else{el.style.background=COLORS[hash(k.t)%6];const t=document.createElement('span');t.textContent=k.t;el.append(t)}return click(el,k)}
   if(u.m==='quer'){const box=document.createElement('div');box.className='stack';for(const b of u.k){const w=thick(b),h=high(b),el=document.createElement('button');el.className='lie';el.style.width=h+'px';el.style.height=w+'px';const sp=spine(b,'div',z,w,h);sp.style.width=w+'px';el.append(sp);box.prepend(click(el,b))}return box}
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
   const el=spine(k,'button',z,wide(k),high(k));if(u.m==='lean'&&i&&(i%3===2||i===r.length-1&&i%3===1))el.classList.add('lean');return click(el,k)};
@@ -463,7 +460,7 @@ $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 addEventListener('resize',draw);
 draw();
 </script>
-<script src="spine.js?v=21"></script>
+<script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
 </body>
 </html>
