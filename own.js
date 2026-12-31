@@ -1,6 +1,6 @@
 // series the person types in herself: works for every series, stays on this device
 function newSeries(title,author){$('nname').value='';$('nautor').value=author||'';$('ntitel').value=title?title+'\n':'';$('nmsg').textContent='';$('dn').showModal()}
-$('own').onclick=()=>newSeries($('t').value.trim(),$('a').value.trim());
+$('newser').onclick=()=>newSeries($('t').value.trim(),$('a').value.trim());
 $('own2').onclick=()=>newSeries('','');
 $('nsave').onclick=()=>{const reihe=$('nname').value.trim(),a=$('nautor').value.trim(),titles=$('ntitel').value.split('\n').map(x=>x.replace(/^\s*(band\s*)?\d{1,2}\s*[.):–-]\s*/i,'').trim()).filter(x=>norm(x));
  if(!reihe||titles.length<2){$('nmsg').textContent='Bitte einen Namen und mindestens zwei Titel eingeben.';return}
