@@ -110,3 +110,4 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 #vlist button.on{outline:3px solid #ffd36b}
 #pfield{margin-top:6px;text-align:center}
 #vsetup a{color:#ffd36b}
+#dn textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0;background:#fff8ec;color:#2a170d;touch-action:pan-y}

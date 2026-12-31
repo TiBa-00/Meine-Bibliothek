@@ -1,0 +1,10 @@
+// Built-in series. Own series (made in the app) are stored on this device and take priority.
+const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['Mile High','The Right Move','Caught Up','Play Along','Rewind It Back']},{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'},{reihe:'Hunter und Garcia',also:['hunter und garcia','hunter-und-garcia','robert hunter'],a:'Chris Carter',titles:['Der Kruzifix-Killer','Der Vollstrecker','Der Knochenbrecher','Totenkünstler','Der Totschläger','Die stille Bestie','I Am Death','Death Call','Blutrausch','Jagd auf die Bestie','Bluthölle','Blutige Stufen','Der Totenarzt'],note:'Band 14 „Killer Call“ ist für April 2027 angekündigt.'},
+{reihe:'David Hunter',also:['david hunter'],a:'Simon Beckett',titles:['Die Chemie des Todes','Kalte Asche','Leichenblässe','Verwesung','Totenfang','Die ewigen Toten','Knochenkälte']},
+{reihe:'Sonderdezernat Q',also:['sonderdezernat q','carl mørck'],a:'Jussi Adler-Olsen',titles:['Erbarmen','Schändung','Erlösung','Verachtung','Erwartung','Verheißung','Selfies','Opfer 2117','Natrium Chlorid','Verraten']},
+{reihe:'Bodenstein und Kirchhoff',also:['bodenstein'],a:'Nele Neuhaus',titles:['Eine unbeliebte Frau','Mordsfreunde','Tiefe Wunden','Schneewittchen muss sterben','Wer Wind sät','Böser Wolf','Die Lebenden und die Toten','Im Wald','Muttertag','In ewiger Freundschaft','Monster','Alles wird Asche']},
+{reihe:'Das Reich der sieben Höfe',also:['das reich der sieben höfe','a court of'],a:'Sarah J. Maas',titles:['Dornen und Rosen','Flammen und Finsternis','Sterne und Schwerter','Frost und Mondlicht','Silbernes Feuer'],sub:true},
+{reihe:'Off-Campus',also:['off-campus','off campus'],a:'Elle Kennedy',titles:['The Deal','The Mistake','The Score','The Goal','The Legacy']}];
+const RKEY='bib-reihen';
+const ownSeries=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}};
+KNOWN.unshift(...ownSeries().map(x=>({...x,own:true})));
