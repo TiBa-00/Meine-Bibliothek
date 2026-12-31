@@ -114,3 +114,4 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 .brow .info{display:flex;flex-direction:column;gap:2px;min-width:0;overflow-wrap:anywhere;font-size:14px}.brow .info b{font-size:15px}.brow .small{font-size:12px;color:var(--acc)}
 .pick2{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}.pick2 select{flex:1}
 #stat .who{text-align:left;border-bottom:1px solid var(--line);padding-bottom:4px;margin-top:18px}
+dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}dialog::backdrop{touch-action:none}
