@@ -58,3 +58,11 @@ function report(){const box=$('stat'),all=books.filter(b=>!b.deko),read=all.filt
 $('ostat').onclick=()=>{report();$('dm').close();$('dst').showModal();$('dst').scrollTop=0};
 // a book changed from within the report: show the new state
 $('dlg').addEventListener('close',()=>{if(!$('dst').open)return;const at=$('dst').scrollTop;report();$('dst').scrollTop=at});
+
+// while any window is open the page behind it stays put (needed on the iPhone)
+let lockedAt=null;
+const lockPage=()=>{const open=!!document.querySelector('dialog[open]'),s=document.body.style;
+ if(open&&lockedAt===null){lockedAt=scrollY;s.position='fixed';s.top=-lockedAt+'px';s.left=s.right='0'}
+ else if(!open&&lockedAt!==null){const at=lockedAt;lockedAt=null;s.position=s.top=s.left=s.right='';draw();scrollTo(0,at)}};
+const watch=new MutationObserver(lockPage);
+for(const d of document.querySelectorAll('dialog'))watch.observe(d,{attributes:true,attributeFilter:['open']});
