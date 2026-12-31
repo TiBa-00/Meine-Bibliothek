@@ -17,3 +17,11 @@ $('nsave').onclick=()=>{const reihe=$('nname').value.trim(),a=$('nautor').value.
    here is kept in localStorage under "bib-reihen", takes priority over the built-in data and is part
    of the backup file. Titles match books by their beginning, so subtitles do not matter. Numbers typed
    in front of a title ("1.", "Band 2:") are removed. Saving a series with the same name replaces it. */
+
+// menu entry "Alle löschen": removes books, decorations and gaps; settings and own series stay
+const wipe=document.createElement('button');wipe.type='button';wipe.id='wipe';wipe.textContent='🗑 Alle löschen';
+$('upd').before(wipe);
+wipe.onclick=()=>{const n=books.filter(k=>!k.deko).length;
+ if(!books.length){alert('Deine Regale sind schon leer.');return}
+ if(!confirm('Wirklich alles löschen? '+n+(n===1?' Buch':' Bücher')+' und alle Dekos werden aus allen Regalen entfernt. Ohne Sicherung lässt sich das nicht rückgängig machen.'))return;
+ books=[];redraw();$('dm').close()};
