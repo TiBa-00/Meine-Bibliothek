@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -19,7 +19,7 @@
 <div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="f">
-<div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button></div>
+<div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button><button type="button" id="gekauft" class="on" hidden>✓ Gekauft → Möchte ich lesen</button></div>
 <div class="row" style="padding-top:6px"><button type="button" id="dtext"></button></div><div id="datum" hidden><label for="fertig">Fertig gelesen am</label><input type="date" id="fertig"></div>
 <label>Meine Bewertung</label><div id="sterne"></div><p class="hint" id="stxt"></p>
 <div class="row"><button type="button" id="null">0 Sterne</button><button type="button" id="gap">Lücke danach</button></div></div>
@@ -29,7 +29,7 @@
 <div class="row" style="padding-top:8px"><button type="button" id="scan">Barcode scannen</button></div>
 <div id="cam" hidden><video id="vid" playsinline muted style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px"></video><div class="row"><button type="button" id="stop">Scan abbrechen</button></div></div>
 <p class="hint" id="sstate" aria-live="polite"></p>
-<div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
+<div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div><div id="many" hidden></div>
 <div id="serie"></div><div class="row"><button type="button" id="newser">＋ Reihe selbst anlegen</button></div>
 <div class="row" style="padding-top:8px"><button type="button" id="shoot">📷 Foto vom Buchrücken</button></div>
 <div class="row" style="padding-top:8px"><a class="btn" id="gspine" target="_blank" rel="noopener">🔎 Buchrücken bei Google suchen</a></div>
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 29</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 30</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -134,7 +134,7 @@ function picture(src){const m=new Image();m.src=src;m.alt='';return m}
 function link(){$('gspine').href='https://www.google.com/search?udm=2&tbs=iar:t&q='+encodeURIComponent([$('t').value,$('a').value||$('isbn').value,'book spine Buchrücken'].filter(Boolean).join(' '));$('web').href='https://www.google.com/search?tbm=isch&q='+encodeURIComponent([$('t').value,$('a').value,$('isbn').value,'Buchcover'].join(' '))}
 function front(k){const plain=()=>{const d=document.createElement('div'),t=document.createElement('b'),a=document.createElement('span');d.className='blank';d.style.background=COLORS[hash(k.t)%6];t.textContent=k.t;a.textContent=k.a||'';d.append(t,a);return d};
  if(!k.cover)return plain();const i=document.createElement('img');i.alt='Cover von '+k.t;i.onerror=()=>i.replaceWith(plain());i.src=k.cover;return i}
-function open(k){$('vorn').replaceChildren(...(k?[front(k)]:[]));stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
+function open(k){$('vorn').replaceChildren(...(k?[front(k)]:[]));stopScan();sreset();delete $('t').dataset.auto;delete $('a').dataset.auto;$('sstate').textContent='';cur=k;img=null;found=null;hit=null;$('res').replaceChildren();unpick();$('serie').replaceChildren();$('state').textContent='';sure=false;$('f').reset();$('crop').hidden=true;$('del').hidden=!k;$('move').hidden=!k;$('del').textContent='Löschen';
  for(const f of FIELDS)$(f).value=k?k[f]||'':'';
  $('s').value=k?k.s:Math.max(tab,0);$('viewrow').hidden=!k;$('mein').hidden=!k;stars=k&&k.st!=null&&k.st!==''?+k.st:null;$('fertig').value=k&&k.fertig||'';$('ausschnitt').hidden=!(k&&k.cover&&!k.spine);cx=k&&k.cx!=null?k.cx:CX;cy=k&&k.cy!=null?k.cy:CY;$('ohne').checked=!!(k&&k.ohne);if(k&&k.cover)$('wimg').src=k.cover;frame();$('nophoto').hidden=!(k&&k.spine);$('more').open=false;
  paint();mine();(!k&&tab<0?$('more').before($('shelfrow')):$('shelfslot').append($('shelfrow')));link();$('dlg').showModal();if(k){$('mein').focus({preventScroll:true});$('dlg').scrollTop=0}}
@@ -182,11 +182,12 @@ $('file').onchange=e=>{const f=e.target.files[0];if(!f)return;const i=new Image(
 function alertText(x){$('msg').textContent=x}
 for(const id of ['cl','cr','ct','cb'])$(id).oninput=cut;
 for(const id of ['t','a','isbn'])$(id).oninput=()=>{delete $(id).dataset.auto;link()};
-$('f').onsubmit=async e=>{e.preventDefault();const k=cur||{id:Date.now()},fresh=!cur,n=$('isbn').value.replace(/[^0-9]/g,'');
+$('f').onsubmit=async e=>{e.preventDefault();if(picks.size>1){addPicked();return}const k=cur||{id:Date.now()},fresh=!cur,n=$('isbn').value.replace(/[^0-9]/g,'');
  if(!$('t').value.trim()&&check(n)){try{await dnb(n)}catch(x){}}
  if(!$('t').value.trim()){$('state').textContent='Bitte Titel oder eine bekannte ISBN eingeben.';return}
- const before=fresh?null:String(k.s);for(const f of [...FIELDS,'s'])k[f]=$(f).value;
- if(!fresh){k.st=stars;k.fertig=$('fertig').value;if(String(k.s)==='0'&&before!=='0'&&!k.fertig)k.fertig=today()}
+ const before=fresh?null:String(k.s),was=[k.st!=null&&k.st!==''?+k.st:null,k.fertig||''];for(const f of [...FIELDS,'s'])k[f]=$(f).value;
+ if(!fresh){k.st=stars;k.fertig=$('fertig').value;if(String(k.s)==='0'&&before!=='0'&&!k.fertig)k.fertig=today();
+  if(before==='1'&&String(k.s)==='1'&&k.st!=null&&k.fertig&&(k.st!==was[0]||k.fertig!==was[1]))k.s='0'}
  if(hit&&!k.reihe){k.reihe=hit.reihe;k.band=hit.band}
  if(found)k.cover=found;if(!$('ausschnitt').hidden){k.cx=cx;k.cy=cy;k.ohne=$('ohne').checked}if(img){k[$('kind').value]=$('cv').toDataURL('image/jpeg',.82);if($('kind').value==='spine'){k.sr=$('cv').width/$('cv').height;k.sw=Math.min(60,Math.round(165*k.sr))}}
  if(shot){const c=scut(600);k.spine=c.toDataURL('image/jpeg',.82);k.sr=c.width/c.height;k.sw=Math.min(60,Math.round(165*k.sr))}
@@ -209,20 +210,20 @@ $('find').onclick=async()=>{let n=$('isbn').value.replace(/[^0-9Xx]/g,''),note='
  if(n.length===13&&!/^97[89]/.test(n)){const f='9'+n.slice(1);if(check(f)){n=f;$('isbn').value=f;link();note='ISBN auf '+f+' korrigiert (sie beginnt mit 978). '}}
  else if(n.length===13&&!check(n))note='Die ISBN hat einen Tippfehler. ';
  findSeries();
- $('res').replaceChildren();$('state').textContent=note+'Suche läuft …';
+ $('res').replaceChildren();unpick();$('state').textContent=note+'Suche läuft …';
  const urls=new Set();let failed=0,tries=0;
  const run=async f=>{tries++;try{await f()}catch(e){failed++}};
- const big=r=>{if(r.artworkUrl100)urls.add(r.artworkUrl100.replace(/\d+x\d+bb/,'600x600bb').replace('http:','https:'))};
+ const big=r=>{if(r.artworkUrl100){const u=large(r);noteCover(u,r.trackName,r.artistName);urls.add(u)}};
  const jobs=[];
  if(n){jobs.push(run(async()=>(await apple('lookup?country=de&isbn='+n)).forEach(big)));urls.add('https://covers.openlibrary.org/b/isbn/'+n+'-L.jpg?default=false')}
  if(t){jobs.push(run(async()=>(await apple('search?media=ebook&country=de&limit=12&term='+encodeURIComponent(t+' '+a))).forEach(big)));
-  jobs.push(run(async()=>{const d=await get('https://openlibrary.org/search.json?limit=8&fields=cover_i&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):''));for(const x of d.docs||[])if(x.cover_i)urls.add('https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg')}))}
+  jobs.push(run(async()=>{const d=await get('https://openlibrary.org/search.json?limit=8&fields=cover_i,title,author_name&title='+encodeURIComponent(t)+(a?'&author='+encodeURIComponent(a):''));for(const x of d.docs||[])if(x.cover_i){const u='https://covers.openlibrary.org/b/id/'+x.cover_i+'-L.jpg';noteCover(u,x.title,x.author_name?.[0]);urls.add(u)}}))}
  await Promise.all(jobs);
  let shown=0,left=urls.size;
- const end=()=>{if(--left<=0)$('state').textContent=note+(shown?'Tippe das richtige Cover an.':failed&&failed===tries?'Die Suche ist gerade nicht erreichbar.':t?'Kein Cover gefunden. Nimm „Selbst im Web suchen“.':'Zur ISBN nichts gefunden. Gib auch den Titel ein.')};
+ const end=()=>{if(--left<=0)$('state').textContent=note+(shown?'Tippe das richtige Cover an.'+(cur?'':' Für mehrere Bücher: weitere Cover lange gedrückt halten.'):failed&&failed===tries?'Die Suche ist gerade nicht erreichbar.':t?'Kein Cover gefunden. Nimm „Selbst im Web suchen“.':'Zur ISBN nichts gefunden. Gib auch den Titel ein.')};
  if(!left){left=1;end()}
  for(const u of urls){const b=document.createElement('button'),m=new Image();b.type='button';b.hidden=true;b.setAttribute('aria-label','Dieses Cover wählen');m.alt='';m.onload=()=>{b.hidden=false;shown++;end()};m.onerror=()=>{b.remove();end()};b.append(m);
-  b.onclick=()=>{found=u;for(const o of $('res').children)o.className='';b.className='on'};$('res').append(b);m.src=u}};
+  b.dataset.u=u;$('res').append(b);m.src=u}};
 const loads=u=>new Promise(ok=>{const m=new Image();m.onload=()=>ok(u);m.onerror=()=>ok(null);m.src=u});
 const large=r=>r.artworkUrl100.replace(/\d+x\d+bb/,'600x600bb').replace('http:','https:');
 async function autoCover(t,a,n){const paths=[];if(check(n||''))paths.push('lookup?country=de&isbn='+n);paths.push('search?media=ebook&country=de&limit=5&term='+encodeURIComponent(t+' '+a));
@@ -294,10 +295,12 @@ let stars=null;
 function paint(){[...$('sterne').children].forEach((b,i)=>b.style.setProperty('--p',Math.max(0,Math.min(1,(stars||0)-i))*100+'%'));$('stxt').textContent=stars==null?'Noch nicht bewertet. Linke Sternhälfte = halber Stern.':String(stars).replace('.',',')+' von 5 Sternen'}
 for(let i=0;i<5;i++){const b=document.createElement('button');b.type='button';b.textContent='★';b.setAttribute('aria-label',(i+1)+' Sterne');b.onclick=e=>{const r=b.getBoundingClientRect(),v=i+(e.clientX&&e.clientX-r.left<r.width/2?.5:1);stars=stars===v?null:v;paint()};$('sterne').append(b)}
 $('null').onclick=()=>{stars=0;paint()};
-function mine(){const read=$('s').value==='0';$('fertigbtn').hidden=read;$('datum').hidden=true;$('dtext').hidden=!read;const d=$('fertig').value;$('dtext').textContent=d?'Gelesen am '+d.split('-').reverse().join('.')+' · ändern':'Lesedatum eintragen'}
+function mine(){const read=$('s').value==='0',wish=$('s').value==='2';$('fertigbtn').hidden=read||wish;$('gekauft').hidden=!wish;$('datum').hidden=true;$('dtext').hidden=wish;
+ for(const el of [$('sterne').previousElementSibling,$('sterne'),$('stxt'),$('null')])el.hidden=wish;const d=$('fertig').value;$('dtext').textContent=d?'Gelesen am '+d.split('-').reverse().join('.')+' · ändern':'Lesedatum eintragen'}
 $('dtext').onclick=()=>{$('datum').hidden=false;$('dtext').hidden=true};
 $('s').addEventListener('change',mine);
 $('fertigbtn').onclick=()=>{cur.s=$('s').value='0';cur.fertig=$('fertig').value=today();save();draw();mine()};
+$('gekauft').onclick=()=>{cur.s=$('s').value='1';if(tab>=0)tab=1;save();draw();mine()};
 $('gap').onclick=()=>{books.splice(books.indexOf(cur)+1,0,{id:Date.now(),deko:'leer',s:cur.s});save();$('dlg').close();draw()};
 // original spelling of the title and page count
 const clean=x=>String(x).replace(/\s*[([].*$/,'').split(/:| – | - /)[0].trim(),caps=x=>(x.match(/[A-ZÄÖÜ]/g)||[]).length;
@@ -449,6 +452,7 @@ $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 addEventListener('resize',draw);
 draw();
 </script>
+<script src="multi.js?v=30"></script>
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
 <script src="stats.js?v=29"></script>
