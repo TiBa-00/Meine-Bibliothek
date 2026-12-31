@@ -81,7 +81,7 @@
 <div class="row"><button type="button" id="exp" class="on">Jetzt sichern</button></div>
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
-<script src="series.js?v=23"></script>
+<script src="series.js?v=23b"></script>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Möchte ich lesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -261,7 +261,7 @@ function showSeries(box,s,a){a=s.a||a;box.replaceChildren();const h=document.cre
  if(s.note){const p=document.createElement('p');p.className='hint';p.textContent=s.note;box.append(p)}}
 let hit=null,round=0;
 async function findSeries(){const run=++round,t=$('t').value.trim(),a=$('a').value.trim(),n=$('isbn').value.replace(/[^0-9]/g,'');const box=$('serie');box.textContent='';if(!a&&!known(t))return;box.textContent='Suche Buchreihe …';
- try{const s=await series(a,t,n);if(run!==round)return;if(!s){box.textContent='';return}hit=s.own?{reihe:s.reihe,band:s.own.band}:null;if(s.own){$('reihe').value=s.reihe;$('band').value=s.own.band}showSeries(box,s,a)}catch(e){if(run===round)box.textContent='Die Reihensuche ist gerade nicht erreichbar.'}}
+ try{const s=await series(a,t,n);if(run!==round)return;if(!s){box.textContent='Keine Reihe gefunden. Du kannst sie unten selbst anlegen.';return}hit=s.own?{reihe:s.reihe,band:s.own.band}:null;if(s.own){$('reihe').value=s.reihe;$('band').value=s.own.band}showSeries(box,s,a)}catch(e){if(run===round)box.textContent='Die Reihensuche ist gerade nicht erreichbar.'}}
 function seriesPage(){const box=$('rlist');box.replaceChildren();const mine=new Map();for(const k of books)if(!k.deko&&k.reihe){const key=skey(k.reihe);mine.set(key,[...(mine.get(key)||[]),k])}
  if(!mine.size)box.textContent='Noch keine Reihe. Suche ein Buch aus einer Reihe mit „Buch suchen“.';
  for(const l of mine.values()){const w=document.createElement('div'),h=document.createElement('p'),b=document.createElement('button'),out=document.createElement('div');h.textContent=l[0].reihe+': '+l.length+' im Regal';b.type='button';b.textContent='Alle Bände anzeigen';
