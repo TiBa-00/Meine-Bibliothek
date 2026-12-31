@@ -79,7 +79,7 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 #mein:focus{outline:none}
 #rwrap canvas{width:100%;max-height:none}#rtitel input{margin-top:6px}
 .movable *{touch-action:none;pointer-events:none}
-#movebar{position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:20}
+#movebar{flex-wrap:wrap;padding:0 6px;position:fixed;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));display:flex;justify-content:center;gap:6px;z-index:20}
 #movebar[hidden],#movebar button[hidden]{display:none}
 #movebar button{padding-left:13px;padding-right:13px;white-space:nowrap}
 #movebar button{box-shadow:0 4px 14px rgba(0,0,0,.6)}
