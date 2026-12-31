@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 32</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 33</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -446,7 +446,7 @@ function lastSave(){let d=null;try{d=localStorage.getItem('bib-gesichert')}catch
 lastSave();
 $('exp').onclick=async()=>{const name='bibliothek-sicherung-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'meine-bibliothek',books,licht:$('lights').value,design:th,stellung:stand,groesse:size,reihen:ownSeries()})],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}try{localStorage.setItem('bib-gesichert',new Date().toISOString())}catch(e){}lastSave();$('bmsg').textContent='Sicherung erstellt.'}catch(e){$('bmsg').textContent='Nicht gespeichert.'}};
-$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.books))throw 0;
+$('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.books))throw 0;if(d.app==='buecherpaket'){$('bmsg').textContent='Das ist ein Bücherpaket. Lade es im Menü über „Bücherpaket laden“.';return}
  if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');if(d.reihen)localStorage.setItem(RKEY,JSON.stringify(d.reihen));light(d.licht||'');theme(d.design);setStand(d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
 $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 addEventListener('resize',draw);
@@ -456,5 +456,6 @@ draw();
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
 <script src="stats.js?v=29"></script>
+<script src="pack.js?v=33"></script>
 </body>
 </html>
