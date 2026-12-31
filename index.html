@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=23">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -30,7 +30,7 @@
 <div id="cam" hidden><video id="vid" playsinline muted style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px"></video><div class="row"><button type="button" id="stop">Scan abbrechen</button></div></div>
 <p class="hint" id="sstate" aria-live="polite"></p>
 <div class="row" style="padding:8px 0 0"><button type="button" id="find" class="on">Buch suchen</button></div><p class="hint" id="state" aria-live="polite"></p><div id="res"></div>
-<div id="serie"></div>
+<div id="serie"></div><div class="row"><button type="button" id="own">＋ Reihe selbst anlegen</button></div>
 <div id="vor"><label>Buchrücken-Vorschläge</label>
 <div id="vsetup"><p class="hint">Für Vorschläge braucht die App einen eigenen, kostenlosen Schlüssel von serper.dev (Google-Bilder) oder tavily.com. <a href="https://serper.dev/signup" target="_blank" rel="noopener">Bei serper.dev anmelden</a>. Titel und Autor gehen dann an diesen Dienst, die Bildadressen an wsrv.nl.</p><input type="text" id="vkey" placeholder="Schlüssel hier einfügen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Suchschlüssel"><div class="row" style="padding-top:8px"><button type="button" id="vsave">Schlüssel speichern</button></div></div>
 <div class="row"><button type="button" id="vgo" class="on">Vorschläge suchen</button><button type="button" id="vchange">Schlüssel entfernen</button></div><p class="hint" id="vmsg" aria-live="polite"></p><div id="vlist"></div></div>
@@ -70,16 +70,18 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 22</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 23</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
 <div class="row" style="padding-top:14px"><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dr"><h1>Buchreihen</h1><div id="rlist"></div><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
+<dialog id="dn"><h1>Eigene Reihe</h1><p class="hint">Schreib oder kopiere die Titel in der richtigen Reihenfolge, einen pro Zeile.</p><label for="nname">Name der Reihe</label><input type="text" id="nname"><label for="nautor">Autor</label><input type="text" id="nautor"><label for="ntitel">Titel</label><textarea id="ntitel" rows="10"></textarea><p class="hint" id="nmsg" aria-live="polite"></p><div class="row"><button type="button" id="nsave" class="on">Reihe speichern</button><button type="button" data-x>Abbrechen</button></div></dialog>
+<dialog id="dr"><h1>Buchreihen</h1><div id="rlist"></div><div class="row" style="padding-top:12px"><button type="button" id="own2" class="on">＋ Reihe selbst anlegen</button></div><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="ds"><h1>Daten sichern</h1><p class="hint">Speichert Bücher, Bilder und Deko als eine Datei. Tippe auf den Knopf, dann auf „In Dateien sichern“ und wähle „iCloud Drive“ oder „Auf meinem iPhone“.</p><p class="hint" id="last"></p>
 <div class="row"><button type="button" id="exp" class="on">Jetzt sichern</button></div>
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
+<script src="series.js?v=23"></script>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Möchte ich lesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -236,10 +238,10 @@ function records(xml){const x=new DOMParser().parseFromString(xml,'text/xml');
  return [...x.getElementsByTagNameNS('http://www.loc.gov/MARC21/slim','record')].map(r=>{
   const f=(tag,code)=>{for(const d of r.getElementsByTagNameNS('*','datafield'))if(d.getAttribute('tag')===tag)for(const c of d.getElementsByTagNameNS('*','subfield'))if(c.getAttribute('code')===code)return c.textContent.replace(/[\u0098\u009c]/g,'').trim();return ''};
   const raw=f('800','t')||f('830','a')||f('490','a'),num=(f('800','v')||f('830','v')||f('490','v')||(raw.match(/(\d+)\. Band/)||[])[1]||'').match(/\d+/);
-  return {t:f('245','a'),isbn:f('020','a').replace(/[^0-9]/g,''),reihe:raw.replace(/.*\d+\. Band der /i,'').replace(/[- ](Reihe|Serie)$/i,''),key:skey(raw),band:num?+num[0]:'',pt:(f('300','a').match(/(\d+) Seiten/)||[])[1]||''}})}
-const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['Mile High','The Right Move','Caught Up','Play Along','Rewind It Back']},{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'},{reihe:'Hunter und Garcia',also:['hunter und garcia','hunter-und-garcia','robert hunter'],a:'Chris Carter',titles:['Der Kruzifix-Killer','Der Vollstrecker','Der Knochenbrecher','Totenkünstler','Der Totschläger','Die stille Bestie','I Am Death','Death Call','Blutrausch','Jagd auf die Bestie','Bluthölle','Blutige Stufen','Der Totenarzt'],note:'Band 14 „Killer Call“ ist für April 2027 angekündigt.'}];
+  const house=(num&&+num[0]>60)||/^(dtv|rororo|rowohlt|goldmann|heyne|fischer|ullstein|piper|knaur|bastei|blanvalet|lyx|diana|aufbau|insel|suhrkamp|btb|penguin|list|droemer)\b|taschenbuch/i.test(raw.trim());
+  return {t:f('245','a'),isbn:f('020','a').replace(/[^0-9]/g,''),reihe:raw.replace(/.*\d+\. Band der /i,'').replace(/[- ](Reihe|Serie)$/i,''),key:house?'':skey(raw),band:num?+num[0]:'',pt:(f('300','a').match(/(\d+) Seiten/)||[])[1]||''}})}
 function known(t,reihe){const x=norm(t||''),r=norm(reihe||'');
- for(const k of KNOWN){const i=k.titles.findIndex(n=>x.startsWith(norm(n)));
+ for(const k of KNOWN){const i=k.titles.findIndex(n=>x.startsWith(norm(n))||k.sub&&x.includes(norm(n)));
   if(i<0&&!k.also.some(n=>r.includes(norm(n))||x.startsWith(norm(n))))continue;
   const list=k.titles.map((t,j)=>({t,band:j+1,isbn:'',pt:''}));return {reihe:k.reihe,a:k.a,note:k.note,list,own:list[i]}}
  return null}
@@ -249,7 +251,7 @@ async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed&&(!a||las
  if(!me||!me.key)return null;
  const parts=new Map();for(const x of all)if(x.key===me.key&&x.band&&(!parts.has(x.band)||x.isbn===n))parts.set(x.band,x);
  const list=[...parts.values()].sort((x,y)=>x.band-y.band);
- return list.length?{reihe:me.reihe,list,own:list.find(x=>(n&&x.isbn===n)||norm(x.t)===norm(t||''))}:null}
+ return list.length>1?{reihe:me.reihe,list,own:list.find(x=>(n&&x.isbn===n)||norm(x.t)===norm(t||''))}:null}
 function showSeries(box,s,a){a=s.a||a;box.replaceChildren();const h=document.createElement('p');h.className='hint';h.textContent='Buchreihe „'+s.reihe+'“: '+s.list.length+' Bände gefunden';box.append(h);
  for(const x of s.list){const row=document.createElement('div'),l=document.createElement('span'),b=document.createElement('button');row.className='part';b.type='button';l.textContent=x.band+'. '+x.t;
   const has=()=>books.some(k=>!k.deko&&(norm(k.t||'').startsWith(norm(x.t))||(x.isbn&&k.isbn===x.isbn)));
@@ -395,8 +397,9 @@ $('rsave').onclick=()=>{ocrRun++;clearTimeout(timer);const h=rimg.height,t=h*$('
  (async()=>{for(const k of added){const u=await autoCover(k.t,k.a,'');if(u){k.cover=u;save();draw()}await fill(k);await new Promise(r=>setTimeout(r,3000))}})()};
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+books.forEach(k=>{if(+k.band>60){delete k.reihe;delete k.band}});
 const lastName=x=>{const v=String(x||'').trim();return norm(v.includes(',')?v.split(',')[0]:v.split(/\s+/).pop())};
-function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIndex(t=>norm(k.t||'').startsWith(norm(t)));if(i>=0&&(!k.a||lastName(k.a)===lastName(s.a))){k.reihe=s.reihe;k.band=i+1;return}}}
+function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIndex(t=>norm(k.t||'').startsWith(norm(t))||s.sub&&norm(k.t||'').includes(norm(t)));if(i>=0&&(!k.a||lastName(k.a)===lastName(s.a))){k.reihe=s.reihe;k.band=i+1;return}}}
 function tidy(k){label(k);if(!k.reihe)return;const key=norm(k.reihe),m=books.filter(b=>!b.deko&&b.reihe&&norm(b.reihe)===key&&String(b.s)===String(k.s));if(m.length<2)return;
  const at=books.indexOf(m[0]),sorted=[...m].sort((a,b)=>(+a.band||999)-(+b.band||999));books=books.filter(b=>!m.includes(b));books.splice(at,0,...sorted)}
 try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k of [...books])if(!k.deko)tidy(k);save();localStorage.setItem('bib-sortiert','1');draw()}}catch(e){}
@@ -452,14 +455,15 @@ $('lights').onchange=e=>light(e.target.value);
 sub('obak',()=>{$('bmsg').textContent='';$('ds').showModal()});
 function lastSave(){let d=null;try{d=localStorage.getItem('bib-gesichert')}catch(e){}$('last').textContent=d?'Letzte Sicherung: '+new Date(d).toLocaleDateString('de-DE'):'Noch nie gesichert.'}
 lastSave();
-$('exp').onclick=async()=>{const name='bibliothek-sicherung-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'meine-bibliothek',books,licht:$('lights').value,design:th,stellung:stand,groesse:size})],name,{type:'application/json'});
+$('exp').onclick=async()=>{const name='bibliothek-sicherung-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'meine-bibliothek',books,licht:$('lights').value,design:th,stellung:stand,groesse:size,reihen:ownSeries()})],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}try{localStorage.setItem('bib-gesichert',new Date().toISOString())}catch(e){}lastSave();$('bmsg').textContent='Sicherung erstellt.'}catch(e){$('bmsg').textContent='Nicht gespeichert.'}};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.books))throw 0;
- if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');light(d.licht||'');theme(d.design);setStand(d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
+ if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');if(d.reihen)localStorage.setItem(RKEY,JSON.stringify(d.reihen));light(d.licht||'');theme(d.design);setStand(d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
 $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 addEventListener('resize',draw);
 draw();
 </script>
 <script src="spine.js?v=21"></script>
+<script src="own.js?v=23"></script>
 </body>
 </html>
