@@ -16,10 +16,10 @@
 <p class="hint" id="sorthint" hidden>Buch antippen, dann „Reihe tiefer“ oder „Reihe höher“. Oder einen anderen Platz antippen oder ziehen. Zum Beenden wieder ⇄.</p>
 <div id="shelves"></div>
 <p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
-<div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="gaphere" class="on">␣ Lücke davor</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
+<div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="gapless" class="on">− Lücke</button><button type="button" id="gaphere" class="on">＋ Lücke</button><button type="button" id="gapdel" class="on">✕ Entfernen</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="f" novalidate>
-<div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button><button type="button" id="gekauft" class="on" hidden>✓ Gekauft → Warteschlange</button></div>
+<div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button><button type="button" id="gekauft" class="on" hidden>✓ Gekauft → Ungelesen</button></div>
 <div class="row" style="padding-top:6px"><button type="button" id="dtext"></button></div><div id="datum" hidden><label for="fertig">Fertig gelesen am</label><input type="date" id="fertig"></div>
 <label>Meine Bewertung</label><div id="sterne"></div><p class="hint" id="stxt"></p>
 <div class="row"><button type="button" id="null">0 Sterne</button><button type="button" id="gap">Lücke danach</button></div></div>
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 35</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 36</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -80,7 +80,7 @@
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
 <script src="series.js?v=23b"></script>
 <script>
-const $=id=>document.getElementById(id),TABS=['Gelesen','Warteschlange','Wunschliste'],KEY='bib-v1';
+const $=id=>document.getElementById(id),TABS=['Gelesen','Ungelesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
 let books;try{books=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!Array.isArray(books))books=SAMPLES;
@@ -92,14 +92,14 @@ function draw(){
  $('nav').replaceChildren(...[0,1,2,-1].map(i=>{const b=document.createElement('button');b.textContent=i<0?'Alle':TABS[i];if(i===tab)b.className='on';b.onclick=()=>{tab=i;picked=null;draw()};return b}));
  const list=books.filter(onTab),max=Math.min(innerWidth,700)-24,rows=[[]];let used=0;
  const all=books.filter(b=>!b.deko),n=i=>all.filter(b=>b.s==i).length,pages=all.reduce((a,b)=>a+(b.s==0?+b.pt||0:+b.p||0),0);
- $('sum').hidden=tab>=0;$('sum').textContent=tab<0?`${all.length} Bücher · ${n(0)} gelesen · ${n(1)} in der Warteschlange · ${n(2)} Wunschliste`+(pages?` · ${pages} Seiten gelesen`:''):'';
+ $('sum').hidden=tab>=0;$('sum').textContent=tab<0?`${all.length} Bücher · ${n(0)} gelesen · ${n(1)} ungelesen · ${n(2)} Wunschliste`+(pages?` · ${pages} Seiten gelesen`:''):'';
  const small=size==='klein',z=size==='gross'?1:.62,cw=size==='gross'?104:size==='mittel'?64:Math.max(24,Math.min(40,Math.floor((max-27)/10)));
  let H=0;if(small){const top=$('shelves').getBoundingClientRect().top+scrollY,low=innerHeight-$('nav').getBoundingClientRect().top+4;H=Math.max(56,Math.min(112,Math.floor((innerHeight-top-low)/5)-28))}
  $('shelves').style.setProperty('--h',H+'px');
  const high=k=>small?Math.round(H*spineHeight(k)/174):Math.round(spineHeight(k)*z),thick=k=>k.spine?wide(k):small?Math.round(22*thickness(k)):Math.round(spineWidth(k)*z),wide=k=>k.spine?Math.max(10,Math.min(small?Math.round(cw*1.3):60,Math.round(high(k)*(k.sr||(k.sw||40)/165)))):small?Math.round(cw*thickness(k)):Math.round(spineWidth(k)*z);
  const modeOf=k=>{const v=k.ansicht||stand;return v==='schraeg'&&!k.cover?'ruecken':v};
  const units=[],tall=stand!=='cover'||list.some(k=>!k.deko&&modeOf(k)!=='cover'),cov=k=>tall?Math.round(high(k)/1.52):cw;
- for(const k of list){if(k.deko==='umbruch'){units.push({m:'umbruch',k:[k],w:0});continue}if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
+ for(const k of list){if(k.deko==='umbruch'){units.push({m:'umbruch',k:[k],w:0});continue}if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?k.w||cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
   const m=modeOf(k),h=high(k),t=thick(k);
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
   else units.push({m,k:[k],w:m==='cover'?cov(k):m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
@@ -114,7 +114,7 @@ function draw(){
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
   const el=spine(k,'button',z,wide(k),high(k));if(u.m==='lean'&&i&&(i%3===2||i===r.length-1&&i%3===1))el.classList.add('lean');return click(el,k)};
  $('shelves').replaceChildren(...rows.map(r=>{const sh=document.createElement('div');sh.className='shelf '+size;let free=max-r.reduce((a,u)=>a+u.w+3,0);
-  r.forEach((u,i)=>{const el=make(u,i,r),x=u.m==='deko'?Math.max(0,Math.min(+u.k[0].x||0,free)):0;if(x){el.style.marginLeft=x+'px';free-=x}sh.append(el)});return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'));$('left').hidden=$('right').hidden=!books.find(b=>b.id==picked)?.deko;$('gaphere').hidden=!!books.find(b=>b.id==picked)?.deko}
+  r.forEach((u,i)=>{const el=make(u,i,r),x=u.m==='deko'?Math.max(0,Math.min(+u.k[0].x||0,free)):0;if(x){el.style.marginLeft=x+'px';free-=x}sh.append(el)});return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'));$('left').hidden=$('right').hidden=!books.find(b=>b.id==picked)?.deko;gapbar()}
 const CX=10,CY=93;
 const COLORS=['#6e1f1f','#1f3f5a','#2f4a2a','#4a2a55','#7a5220','#23232b'];
 const hash=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -301,7 +301,7 @@ $('dtext').onclick=()=>{$('datum').hidden=false;$('dtext').hidden=true};
 $('s').addEventListener('change',mine);
 $('fertigbtn').onclick=()=>{cur.s=$('s').value='0';cur.fertig=$('fertig').value=today();save();draw();mine()};
 $('gekauft').onclick=()=>{cur.s=$('s').value='1';if(tab>=0)tab=1;save();draw();mine()};
-$('gap').onclick=()=>{books.splice(books.indexOf(cur)+1,0,{id:Date.now(),deko:'leer',s:cur.s});save();$('dlg').close();draw()};
+$('gap').onclick=()=>{books.splice(books.indexOf(cur)+1,0,{id:Date.now(),deko:'leer',s:cur.s,w:16});save();$('dlg').close();draw()};
 // original spelling of the title and page count
 const clean=x=>String(x).replace(/\s*[([].*$/,'').split(/:| – | - /)[0].trim(),caps=x=>(x.match(/[A-ZÄÖÜ]/g)||[]).length;
 async function fill(k){if(k.v11||k.deko||!k.t)return;const n=String(k.isbn||'').replace(/[^0-9]/g,''),au=String(k.a||'').split(' ').pop();let ok=false;
@@ -351,7 +351,15 @@ function nudge(d){const el=$('shelves').querySelector('.picked'),a=books.find(b=
  else{const free=sh.getBoundingClientRect().right-12-el.getBoundingClientRect().right;a.x=Math.round(x+Math.max(0,Math.min(30,free)));save()}
  draw()}
 $('left').onclick=()=>nudge(-1);$('right').onclick=()=>nudge(1);
-$('gaphere').onclick=()=>{const i=books.findIndex(b=>b.id==picked);if(i<0)return;books.splice(i,0,{id:Date.now(),deko:'leer',s:books[i].s});save();draw()};
+// the gap that belongs to the selection: the selected gap itself, or the one in front of the selected book
+function gapAt(){const i=books.findIndex(b=>b.id==picked),a=books[i];if(!a)return{};if(a.deko)return a.deko==='leer'?{a,g:a}:{a};const p=books.slice(0,i).filter(onTab).at(-1);return{a,g:p?.deko==='leer'?p:null}}
+function gapbar(){const{a,g}=gapAt();$('gaphere').hidden=!!a?.deko&&!g;$('gapless').hidden=!g;$('gapdel').hidden=!a?.deko||!g}
+function gapsize(d){const{a,g}=gapAt();if(!a)return;if(!g){if(d<0||a.deko)return;books.splice(books.indexOf(a),0,{id:Date.now(),deko:'leer',s:a.s,w:GAP})}
+ else{const w=$('shelves').querySelector(`[data-id="${g.id}"]`)?.offsetWidth||g.w||GAP;if(d<0&&w<=GAP){books=books.filter(x=>x!==g);if(picked==g.id)picked=null}else{g.w=Math.min(200,w+d*GAP);g.x=0}}
+ save();draw()}
+const GAP=8;
+$('gaphere').onclick=()=>gapsize(1);$('gapless').onclick=()=>gapsize(-1);
+$('gapdel').onclick=()=>{const{g}=gapAt();books=books.filter(x=>x!==g);picked=null;save();draw()};
 $('rowup').onclick=()=>shift(-1);$('rowdown').onclick=()=>shift(1);
 $('sort').onclick=()=>{sorting=!sorting;picked=null;$('sort').className=sorting?'on':'';$('sorthint').hidden=!sorting;draw()};
 // photo of a whole row
@@ -457,6 +465,6 @@ draw();
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
 <script src="stats.js?v=29"></script>
-<script src="pack.js?v=33"></script>
+<script src="pack.js?v=36"></script>
 </body>
 </html>
