@@ -70,7 +70,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 30.12.2026, Version 21</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 22</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -237,15 +237,14 @@ function records(xml){const x=new DOMParser().parseFromString(xml,'text/xml');
   const f=(tag,code)=>{for(const d of r.getElementsByTagNameNS('*','datafield'))if(d.getAttribute('tag')===tag)for(const c of d.getElementsByTagNameNS('*','subfield'))if(c.getAttribute('code')===code)return c.textContent.replace(/[\u0098\u009c]/g,'').trim();return ''};
   const raw=f('800','t')||f('830','a')||f('490','a'),num=(f('800','v')||f('830','v')||f('490','v')||(raw.match(/(\d+)\. Band/)||[])[1]||'').match(/\d+/);
   return {t:f('245','a'),isbn:f('020','a').replace(/[^0-9]/g,''),reihe:raw.replace(/.*\d+\. Band der /i,'').replace(/[- ](Reihe|Serie)$/i,''),key:skey(raw),band:num?+num[0]:'',pt:(f('300','a').match(/(\d+) Seiten/)||[])[1]||''}})}
-const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['Mile High','The Right Move','Caught Up','Play Along','Rewind It Back']},{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'}];
+const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['Mile High','The Right Move','Caught Up','Play Along','Rewind It Back']},{reihe:'Flammengeküsst (Empyrean)',also:['flammengeküsst','empyrean'],a:'Rebecca Yarros',titles:['Fourth Wing','Iron Flame','Onyx Storm','Threshing Day'],note:'Threshing Day ist ein Zusatzband mit Kurzgeschichten.'},{reihe:'Hunter und Garcia',also:['hunter und garcia','hunter-und-garcia','robert hunter'],a:'Chris Carter',titles:['Der Kruzifix-Killer','Der Vollstrecker','Der Knochenbrecher','Totenkünstler','Der Totschläger','Die stille Bestie','I Am Death','Death Call','Blutrausch','Jagd auf die Bestie','Bluthölle','Blutige Stufen','Der Totenarzt'],note:'Band 14 „Killer Call“ ist für April 2027 angekündigt.'}];
 function known(t,reihe){const x=norm(t||''),r=norm(reihe||'');
  for(const k of KNOWN){const i=k.titles.findIndex(n=>x.startsWith(norm(n)));
   if(i<0&&!k.also.some(n=>r.includes(norm(n))||x.startsWith(norm(n))))continue;
   const list=k.titles.map((t,j)=>({t,band:j+1,isbn:'',pt:''}));return {reihe:k.reihe,a:k.a,note:k.note,list,own:list[i]}}
  return null}
-async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed&&(!a||lastName(a)===lastName(fixed.a)))return fixed;const last=a.split(',')[0].trim().split(' ').pop();if(!last)return null;
- const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&query='+encodeURIComponent('per="'+last.replace(/"/g,'')+'" and spr=ger'));if(!r.ok)throw 0;
- const all=records(await r.text());
+async function series(a,t,n,reihe){const fixed=known(t,reihe);if(fixed&&(!a||lastName(a)===lastName(fixed.a)))return fixed;const part=a.split(/[;&]/)[0].trim(),ws=part.split(/\s+/),name=(part.includes(',')||ws.length<2?part:ws.pop()+', '+ws.join(' ')).replace(/"/g,'');if(!name)return null;
+ const all=[];for(const start of [1,101,201]){const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=MARC21-xml&maximumRecords=100&startRecord='+start+'&query='+encodeURIComponent('per="'+name+'" and spr=ger'));if(!r.ok)throw 0;const x=await r.text();all.push(...records(x));if(!x.includes('nextRecordPosition'))break}
  const me=reihe?{reihe,key:skey(reihe)}:all.find(x=>x.key&&n&&x.isbn===n)||all.find(x=>x.key&&t&&norm(x.t)===norm(t));
  if(!me||!me.key)return null;
  const parts=new Map();for(const x of all)if(x.key===me.key&&x.band&&(!parts.has(x.band)||x.isbn===n))parts.set(x.band,x);
@@ -396,11 +395,12 @@ $('rsave').onclick=()=>{ocrRun++;clearTimeout(timer);const h=rimg.height,t=h*$('
  (async()=>{for(const k of added){const u=await autoCover(k.t,k.a,'');if(u){k.cover=u;save();draw()}await fill(k);await new Promise(r=>setTimeout(r,3000))}})()};
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
-const lastName=x=>norm(String(x||'').trim().split(/\s+/).pop());
+const lastName=x=>{const v=String(x||'').trim();return norm(v.includes(',')?v.split(',')[0]:v.split(/\s+/).pop())};
 function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIndex(t=>norm(k.t||'').startsWith(norm(t)));if(i>=0&&(!k.a||lastName(k.a)===lastName(s.a))){k.reihe=s.reihe;k.band=i+1;return}}}
 function tidy(k){label(k);if(!k.reihe)return;const key=norm(k.reihe),m=books.filter(b=>!b.deko&&b.reihe&&norm(b.reihe)===key&&String(b.s)===String(k.s));if(m.length<2)return;
  const at=books.indexOf(m[0]),sorted=[...m].sort((a,b)=>(+a.band||999)-(+b.band||999));books=books.filter(b=>!m.includes(b));books.splice(at,0,...sorted)}
 try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k of [...books])if(!k.deko)tidy(k);save();localStorage.setItem('bib-sortiert','1');draw()}}catch(e){}
+try{if(!localStorage.getItem('bib-sortiert2')){const l=books.filter(k=>!k.deko&&lastName(k.a)==='carter');l.forEach(label);l.forEach(tidy);save();localStorage.setItem('bib-sortiert2','1');draw()}}catch(e){}
 let ocr=null,ocrRun=0,timer=0;const seen=new Map();
 function library(){return ocr||(ocr=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.integrity='sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F';sc.crossOrigin='anonymous';sc.onload=ok;sc.onerror=no;document.head.append(sc)})
  .then(async()=>{const w=await Tesseract.createWorker(['eng','deu']);return w}).catch(e=>{ocr=null;throw e}))}
