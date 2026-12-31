@@ -103,11 +103,5 @@ h3{font-size:16px;margin:14px 0 4px;text-align:center}#stat p{margin:6px 0;text-
 #vorn .blank span{font-size:14px;font-weight:400}
 @keyframes auf{from{transform:rotateY(-80deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){#vorn img,#vorn .blank{animation:none}}
-#vsetup[hidden],#vgo[hidden],#vchange[hidden]{display:none}
-#vlist{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0}
-#vlist button{padding:4px;border-radius:8px;min-height:0;height:170px;display:flex;justify-content:center;align-items:center}
-#vlist canvas{max-width:100%;max-height:160px;margin:0}
-#vlist button.on{outline:3px solid #ffd36b}
 #pfield{margin-top:6px;text-align:center}
-#vsetup a{color:#ffd36b}
 #dn textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px;border-radius:10px;border:0;background:#fff8ec;color:#2a170d;touch-action:pan-y}
