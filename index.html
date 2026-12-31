@@ -18,7 +18,7 @@
 <p class="hint" id="msg">Deine Bücher werden nur auf diesem Gerät gespeichert.</p>
 <div id="movebar" hidden><button type="button" id="left" class="on" aria-label="Deko nach links">◀</button><button type="button" id="rowup" class="on">▲ Reihe höher</button><button type="button" id="rowdown" class="on">▼ Reihe tiefer</button><button type="button" id="right" class="on" aria-label="Deko nach rechts">▶</button></div>
 <nav id="nav"></nav>
-<dialog id="dlg"><form id="f">
+<dialog id="dlg"><form id="f" novalidate>
 <div id="mein" tabindex="-1"><div id="vorn"></div><div class="row"><button type="button" id="fertigbtn" class="on">✓ Fertig gelesen</button><button type="button" id="gekauft" class="on" hidden>✓ Gekauft → Warteschlange</button></div>
 <div class="row" style="padding-top:6px"><button type="button" id="dtext"></button></div><div id="datum" hidden><label for="fertig">Fertig gelesen am</label><input type="date" id="fertig"></div>
 <label>Meine Bewertung</label><div id="sterne"></div><p class="hint" id="stxt"></p>
@@ -41,10 +41,10 @@
 <div id="ausschnitt"><label>Bild auf dem Rücken: tippe im Cover auf eine Stelle ohne Schrift</label><div id="wahl"><img id="wimg" alt="Cover"><i id="rahmen"></i></div><label class="check"><input type="checkbox" id="ohne"> Ohne Bild, nur die Farben vom Cover</label></div>
 <div id="shelfrow"><label for="s">Regal</label><select id="s"></select></div>
 <details id="more"><summary>Mehr Angaben und eigenes Foto</summary><div id="shelfslot"></div>
-<label for="p">Gelesene Seiten / Gesamtseiten</label><div style="display:flex;gap:8px"><input type="number" id="p" min="0" aria-label="Gelesene Seiten"><input type="number" id="pt" min="0" aria-label="Gesamtseiten"></div>
+<label for="p">Gelesene Seiten / Gesamtseiten</label><div style="display:flex;gap:8px"><input type="number" id="p" min="0" step="any" aria-label="Gelesene Seiten"><input type="number" id="pt" min="0" step="any" aria-label="Gesamtseiten"></div>
 
 <label for="n">Notiz</label><textarea id="n" rows="3"></textarea>
-<label for="reihe">Buchreihe / Band</label><div style="display:flex;gap:8px"><input type="text" id="reihe" aria-label="Buchreihe"><input type="number" id="band" min="0" aria-label="Band" style="width:80px"></div>
+<label for="reihe">Buchreihe / Band</label><div style="display:flex;gap:8px"><input type="text" id="reihe" aria-label="Buchreihe"><input type="number" id="band" min="0" step="any" aria-label="Band" style="width:80px"></div>
 
 <label for="kind">Neues Bild ist</label><select id="kind"><option value="spine">ein Buchrücken</option><option value="cover">ein Cover</option></select>
 <label for="file">Foto oder gespeichertes Bild</label><input type="file" id="file" accept="image/*">
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 33</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 34</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
