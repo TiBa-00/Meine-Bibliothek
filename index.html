@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 27</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 28</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -299,17 +299,6 @@ $('dtext').onclick=()=>{$('datum').hidden=false;$('dtext').hidden=true};
 $('s').addEventListener('change',mine);
 $('fertigbtn').onclick=()=>{cur.s=$('s').value='0';cur.fertig=$('fertig').value=today();save();draw();mine()};
 $('gap').onclick=()=>{books.splice(books.indexOf(cur)+1,0,{id:Date.now(),deko:'leer',s:cur.s});save();$('dlg').close();draw()};
-$('ostat').onclick=()=>{const done=books.filter(b=>!b.deko&&b.s==0),box=$('stat'),nf=x=>x.toLocaleString('de-DE'),books_=n=>n+(n===1?' Buch':' Bücher');box.replaceChildren();
- const sum=l=>books_(l.length)+' · '+nf(l.reduce((a,b)=>a+(+b.pt||0),0))+' Seiten';
- const line=(t,c)=>{const p=document.createElement(c==='h'?'h3':'p');p.textContent=t;if(c==='m')p.className='monat';box.append(p)};
- line('Gelesen insgesamt: '+sum(done));
- const rated=done.filter(b=>b.st!=null&&b.st!=='');if(rated.length)line('Durchschnitt: '+(rated.reduce((a,b)=>a+ +b.st,0)/rated.length).toFixed(1).replace('.',',')+' Sterne');
- const dated=done.filter(b=>b.fertig);
- for(const y of [...new Set(dated.map(b=>b.fertig.slice(0,4)))].sort().reverse()){const l=dated.filter(b=>b.fertig.startsWith(y));line(y+': '+sum(l),'h');
-  for(const m of [...new Set(l.map(b=>b.fertig.slice(5,7)))].sort())line(new Date(2000,m-1,1).toLocaleDateString('de-DE',{month:'long'})+': '+sum(l.filter(b=>b.fertig.slice(5,7)===m)),'m')}
- if(done.length>dated.length)line('Ohne Datum: '+sum(done.filter(b=>!b.fertig))+' (Datum beim Buch eintragen)','m');
- const no=done.filter(b=>!+b.pt).length;if(no)line(books_(no)+' ohne Seitenzahl','m');
- $('dm').close();$('dst').showModal()};
 // original spelling of the title and page count
 const clean=x=>String(x).replace(/\s*[([].*$/,'').split(/:| – | - /)[0].trim(),caps=x=>(x.match(/[A-ZÄÖÜ]/g)||[]).length;
 async function fill(k){if(k.v11||k.deko||!k.t)return;const n=String(k.isbn||'').replace(/[^0-9]/g,''),au=String(k.a||'').split(' ').pop();let ok=false;
@@ -462,5 +451,6 @@ draw();
 </script>
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
+<script src="stats.js?v=28"></script>
 </body>
 </html>
