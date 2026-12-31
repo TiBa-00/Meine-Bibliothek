@@ -20,5 +20,5 @@
   for(const k of added)tidy(k);
   try{localStorage.setItem(KEY,JSON.stringify(books))}catch(e){books=JSON.parse(before);draw();alert('Nicht genug Speicherplatz. Es wurde nichts geändert.');return}
   if(added.length)tab=1;picked=null;$('dm').close();draw();
-  alert(added.length+' Bücher in die Warteschlange gestellt.'+(photos?' '+photos+' vorhandene Bücher haben jetzt ihren Rücken.':'')+(same?' '+same+' waren schon da.':''));
+  alert(added.length+' Bücher unter „Ungelesen“ einsortiert.'+(photos?' '+photos+' vorhandene Bücher haben jetzt ihren Rücken.':'')+(same?' '+same+' waren schon da.':''));
   for(const k of added){if(!books.includes(k))continue;const u=await autoCover(k.t,k.a,'');if(u){k.cover=u;save()}await fill(k);await new Promise(r=>setTimeout(r,3000))}}}
