@@ -4,7 +4,9 @@ const KNOWN=[{reihe:'Windy City',also:['windy city'],a:'Liz Tomforde',titles:['M
 {reihe:'Sonderdezernat Q',also:['sonderdezernat q','carl mørck'],a:'Jussi Adler-Olsen',titles:['Erbarmen','Schändung','Erlösung','Verachtung','Erwartung','Verheißung','Selfies','Opfer 2117','Natrium Chlorid','Verraten']},
 {reihe:'Bodenstein und Kirchhoff',also:['bodenstein'],a:'Nele Neuhaus',titles:['Eine unbeliebte Frau','Mordsfreunde','Tiefe Wunden','Schneewittchen muss sterben','Wer Wind sät','Böser Wolf','Die Lebenden und die Toten','Im Wald','Muttertag','In ewiger Freundschaft','Monster','Alles wird Asche']},
 {reihe:'Das Reich der sieben Höfe',also:['das reich der sieben höfe','a court of'],a:'Sarah J. Maas',titles:['Dornen und Rosen','Flammen und Finsternis','Sterne und Schwerter','Frost und Mondlicht','Silbernes Feuer'],sub:true},
-{reihe:'Off-Campus',also:['off-campus','off campus'],a:'Elle Kennedy',titles:['The Deal','The Mistake','The Score','The Goal','The Legacy']}];
+{reihe:'Off-Campus',also:['off-campus','off campus'],a:'Elle Kennedy',titles:['The Deal','The Mistake','The Score','The Goal','The Legacy']},
+{reihe:'Franz Eberhofer',also:['eberhofer'],a:'Rita Falk',titles:['Winterkartoffelknödel','Dampfnudelblues','Schweinskopf al dente','Grießnockerlaffäre','Sauerkrautkoma','Zwetschgendatschikomplott','Leberkäsjunkie','Weißwurstconnection','Kaiserschmarrndrama','Guglhupfgeschwader','Rehragout-Rendezvous','Steckerlfischfiasko','Apfelstrudel-Alibi','Fleischpflanzerl-Misere']},
+{reihe:'Ostfriesenkrimis',also:['klaasen'],a:'Klaus-Peter Wolf',titles:['Ostfriesenkiller','Ostfriesenblut','Ostfriesengrab','Ostfriesensünde','Ostfriesenfalle','Ostfriesenangst','Ostfriesenmoor','Ostfriesenfeuer','Ostfriesenwut','Ostfriesenschwur','Ostfriesentod','Ostfriesenfluch','Ostfriesennacht','Ostfriesenhölle','Ostfriesenzorn','Ostfriesensturm','Ostfriesengier','Ostfriesenhass','Ostfriesennebel','Ostfriesenerbe'],note:'Band 21 „Ostfriesenlüge“ erscheint im Januar 2027.'}];
 const RKEY='bib-reihen';
 const ownSeries=()=>{try{return JSON.parse(localStorage.getItem(RKEY))||[]}catch(e){return[]}};
 KNOWN.unshift(...ownSeries().map(x=>({...x,own:true})));
