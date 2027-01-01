@@ -14,7 +14,9 @@ button,.btn{min-height:44px;border-radius:22px;border:1px solid var(--line);back
 [hidden]{display:none!important}
 .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:0 12px}
 .shelf{display:flex;align-items:flex-end;gap:3px;min-height:200px;padding:20px 12px 0;border-bottom:14px solid var(--wood);margin-bottom:34px;position:relative}
-.shelf::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 18px);height:10px;background:radial-gradient(circle,#fff0c4 3px,rgba(255,200,110,.45) 5px,transparent 9px);background-size:26px 10px}
+/* Lichterkette: jute cord with small bulbs, hanging below each board */
+.shelf::after{content:"";position:absolute;left:0;right:0;top:calc(100% + 13px);height:26px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2026%22%20width%3D%2296%22%20height%3D%2252%22%3E%3Cdefs%3E%3CradialGradient%20id%3D%22g%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23ffcf6e%22%20stop-opacity%3D%22.8%22/%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%23ffb84a%22%20stop-opacity%3D%22.28%22/%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ffb84a%22%20stop-opacity%3D%220%22/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle%20cx%3D%2224%22%20cy%3D%2217%22%20r%3D%229%22%20fill%3D%22url%28%23g%29%22/%3E%3Cpath%20d%3D%22M0%202Q12%205.5%2024%204Q36%205.5%2048%202%22%20fill%3D%22none%22%20stroke%3D%22%237a5a36%22%20stroke-width%3D%222.6%22/%3E%3Cpath%20d%3D%22M0%202Q12%205.5%2024%204Q36%205.5%2048%202%22%20fill%3D%22none%22%20stroke%3D%22%23b8935f%22%20stroke-width%3D%221.4%22%20stroke-dasharray%3D%222%202%22/%3E%3Cpath%20d%3D%22M21.3%2010C21.3%2013%2017.5%2014.5%2017.5%2018.8C17.5%2022.5%2020.4%2025.2%2024%2025.2C27.6%2025.2%2030.5%2022.5%2030.5%2018.8C30.5%2014.5%2026.7%2013%2026.7%2010Z%22%20fill%3D%22%23ffe2a6%22%20fill-opacity%3D%22.2%22%20stroke%3D%22%23ffeccb%22%20stroke-opacity%3D%22.75%22%20stroke-width%3D%22.7%22/%3E%3Crect%20x%3D%2220.8%22%20y%3D%224%22%20width%3D%226.4%22%20height%3D%226.4%22%20rx%3D%221%22%20fill%3D%22%232b1d12%22/%3E%3Cpath%20d%3D%22M20.8%206H27.2M20.8%208.2H27.2%22%20stroke%3D%22%238a6a44%22%20stroke-width%3D%22.6%22/%3E%3Cpath%20d%3D%22M24%2011L22.5%2016L25.5%2019L23%2021.5M24%2011L26%2017%22%20fill%3D%22none%22%20stroke%3D%22%23ffd27a%22%20stroke-width%3D%22.5%22/%3E%3Cg%20fill%3D%22%23fff6d8%22%3E%3Ccircle%20cx%3D%2222.5%22%20cy%3D%2216%22%20r%3D%221%22/%3E%3Ccircle%20cx%3D%2225.6%22%20cy%3D%2219%22%20r%3D%221.1%22/%3E%3Ccircle%20cx%3D%2223%22%20cy%3D%2221.6%22%20r%3D%22.9%22/%3E%3Ccircle%20cx%3D%2226%22%20cy%3D%2216.8%22%20r%3D%22.7%22/%3E%3C/g%3E%3Cpath%20d%3D%22M19.6%2017Q20%2015.5%2021.3%2014.3%22%20stroke%3D%22%23fff%22%20stroke-width%3D%22.8%22%20fill%3D%22none%22%20opacity%3D%22.6%22/%3E%3C/svg%3E") 0 0/48px 26px repeat-x;pointer-events:none;z-index:1}
+.shelf.klein::after{top:calc(100% + 6px);height:23px;background-size:43px 23px}
 .book{flex:none;border:0;border-radius:2px;padding:0;min-height:0;background:#6e1f1f;height:165px;overflow:hidden;box-shadow:4px 0 8px rgba(0,0,0,.5)}
 .book img{display:block;height:100%;width:100%;object-fit:cover}
 .book span{writing-mode:vertical-rl;font:700 13px/1.1 Georgia,serif;color:#fff}
@@ -43,7 +45,7 @@ input[type=range]{width:100%}
 .deko{flex:none;width:80px;height:140px;border:0;background:none;padding:0;border-radius:0;align-items:flex-end}
 .deko img{max-width:80px;max-height:140px;filter:drop-shadow(5px 4px 5px rgba(0,0,0,.55)) brightness(.95) sepia(.12)}
 .deko.glow img{filter:drop-shadow(0 0 14px rgba(255,185,90,.8))}
-.blumen .shelf::after{background:radial-gradient(circle,#fff0c4 2px,transparent 3px),radial-gradient(circle at 50% 2px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 50% 12px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 8px 50%,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 18px 50%,#f3a6b8 3px,transparent 4px);background-size:26px 14px;height:14px}
+.blumen .shelf::after{top:calc(100% + 18px);background:radial-gradient(circle,#fff0c4 2px,transparent 3px),radial-gradient(circle at 50% 2px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 50% 12px,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 8px 50%,#f3a6b8 3px,transparent 4px),radial-gradient(circle at 18px 50%,#f3a6b8 3px,transparent 4px);background-size:26px 14px;height:14px}
 .aus .shelf::after{display:none}
 #pick{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}#pick button{height:auto;flex-direction:column;padding:8px 2px;border-radius:12px;font-size:12px}#pick img{width:70px;height:70px;object-fit:contain}
 .list{display:flex;flex-direction:column;gap:8px}.list button{width:100%}
@@ -53,7 +55,7 @@ canvas{max-width:100%;max-height:220px;display:block;margin:8px auto}
 .hint{font-size:13px;color:var(--hint);text-align:center;padding:0 16px}
 .shelf.mittel{min-height:128px;padding-top:12px}
 .shelf.klein{min-height:calc(var(--h) + 4px);box-sizing:content-box;padding-top:4px;border-bottom-width:8px;margin-bottom:16px}
-.shelf.klein::after{top:calc(100% + 9px);height:7px}
+.blumen .shelf.klein::after{top:calc(100% + 9px);height:7px}
 :root[data-theme=holz] .shelf.klein::before{height:8px}
 .shelf.klein .iso{margin:0}
 .shelf.klein .lean{margin-left:3px;transform:rotate(-3deg)}
@@ -122,3 +124,13 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}dialog::back
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;align-items:end}.two>*{width:100%;min-width:0;box-sizing:border-box;margin:0}
 .two>button,.two>.btn{padding:0 6px;font-size:15px;white-space:nowrap}.two>[hidden]{display:none}.two label{margin-top:0}#f .hint{margin:6px 0}#f .hint:empty{display:none}
 #f>.row:last-child{flex-wrap:nowrap;padding-left:0;padding-right:0}#f>.row:last-child button{flex:1;padding:0 6px}
+
+:root[data-theme=nuss]{background:var(--bg)}:root[data-theme=nuss] body{background:none}
+:root[data-theme=nuss] body::before{content:"";position:fixed;z-index:-1;top:50%;left:50%;width:120vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);background:url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg) 0 0/520px;filter:brightness(.72) saturate(.55);pointer-events:none}
+:root[data-theme=nuss] .shelf::before{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/dark_wood/dark_wood_diff_1k.jpg) center/520px;filter:brightness(.72) saturate(.55) brightness(1.35);box-shadow:inset 0 2px 0 rgba(255,215,170,.5),0 6px 10px rgba(0,0,0,.6)}
+:root[data-theme=nuss] .shelf.klein::before{height:8px}
+:root[data-theme=ebenholz]{background:var(--bg)}:root[data-theme=ebenholz] body{background:none}
+:root[data-theme=ebenholz] body::before{content:"";position:fixed;z-index:-1;top:50%;left:50%;width:120vh;height:100vw;transform:translate(-50%,-50%) rotate(90deg);background:url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/black_oak_veneer/black_oak_veneer_diff_1k.jpg) 0 0/520px;filter:brightness(.48) contrast(1.4) sepia(.45);pointer-events:none}
+:root[data-theme=ebenholz] .shelf::before{content:"";position:absolute;left:0;right:0;top:100%;height:14px;background:url(https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/black_oak_veneer/black_oak_veneer_diff_1k.jpg) center/520px;filter:brightness(.48) contrast(1.4) sepia(.45) brightness(1.35);box-shadow:inset 0 2px 0 rgba(255,215,170,.5),0 6px 10px rgba(0,0,0,.6)}
+:root[data-theme=ebenholz] .shelf.klein::before{height:8px}
+.deko.hang{align-items:flex-start}.shelf.klein .deko.hang img{max-height:var(--h)}
