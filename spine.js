@@ -15,3 +15,7 @@ $('paste').onclick=async()=>{$('pmsg').textContent='';try{let html='',text='';fo
   const u=addressIn(html,text);if(u)return fromAddress(u);$('pmsg').textContent='Kein Bild in der Zwischenablage. Versuch das Feld darunter.'}catch(e){$('pmsg').textContent='Tippe lange in das Feld darunter und wähle „Einsetzen“.'}};
 $('pfield').addEventListener('paste',e=>{e.preventDefault();const d=e.clipboardData,f=[...d.files].find(f=>f.type.startsWith('image/'));$('pfield').blur();
  if(f){useSpine(f);return}const u=addressIn(d.getData('text/html'),d.getData('text/uri-list')||d.getData('text/plain'));if(u)fromAddress(u);else $('pmsg').textContent='Darin ist kein Bild. Bitte bei Google „Kopieren“ wählen.'});
+
+// a spine lying on its side (copied from the web) can be turned upright before cutting it out
+function turnCanvas(c){const o=document.createElement('canvas');o.width=c.height;o.height=c.width;const x=o.getContext('2d');x.translate(o.width,0);x.rotate(Math.PI/2);x.drawImage(c,0,0);return o}
+$('sturn').onclick=()=>{if(!shot)return;shot=turnCanvas(shot);const v=$('sphoto');v.width=shot.width;v.height=shot.height;v.getContext('2d').drawImage(shot,0,0);box=suggest(shot);sshow();sread()};
