@@ -166,3 +166,7 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}dialog::back
 .bau .stab.creme{background:linear-gradient(90deg,#8d7657,#f1e0bd 45%,#b39a72);box-shadow:inset 0 10px 8px -4px rgba(255,165,55,.8)}
 .bau .stab.rot{background:linear-gradient(90deg,#3c090c,#9a1f24 45%,#4c0d10);box-shadow:inset 0 10px 8px -4px rgba(255,140,60,.7)}
 .bau .stab.gruen{background:linear-gradient(90deg,#0d2416,#2c6140 45%,#102b1b);box-shadow:inset 0 10px 8px -4px rgba(255,160,60,.6)}
+.bau .stab~.kerze .wachs,.bau .stab~.kerze::after{display:none}
+.bau .wachs{filter:sepia(.25) saturate(1.2) brightness(.96) drop-shadow(3px 3px 3px rgba(0,0,0,.45))}
+.bau .kerze::after{height:50%;border-radius:3%;background:linear-gradient(#ffe2a8,#f2ae62 40%,#b87440 75%,#8a5630)}
+.bau .glas::after{content:"";position:absolute;left:-1px;right:-1px;top:-4px;height:7px;border:1px solid rgba(255,205,130,.75);border-radius:50%}
