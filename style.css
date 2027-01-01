@@ -156,3 +156,13 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}dialog::back
 .bau .topf{left:12%;right:12%;bottom:0;height:45%;background-size:100% auto;background-position:50% 100%;filter:sepia(.25) brightness(.9) drop-shadow(5px 4px 5px rgba(0,0,0,.5))}
 .shelf:not(.klein) .bau{height:96px}
 .shelf.mittel .deko{height:108px}
+/* warm candle light: small flame, glowing wax, amber glass */
+.bau .flamme{scale:.6;transform-origin:50% 46%;filter:sepia(.55) saturate(1.7) brightness(.97)}
+.bau .wachs{filter:sepia(.45) saturate(1.35) brightness(.84) drop-shadow(3px 3px 3px rgba(0,0,0,.45))}
+.bau .kerze::after{content:"";position:absolute;left:15%;right:13%;top:47%;height:34%;border-radius:12% 12% 50% 50%;background:linear-gradient(rgba(255,150,35,.75),rgba(255,140,30,0));mix-blend-mode:multiply}
+.bau .schein{top:16%;height:34%;background:radial-gradient(closest-side,rgba(255,165,60,.28),rgba(255,140,35,.09) 55%,rgba(255,140,35,0))}
+.bau .glas{height:60%;border-color:rgba(190,110,40,.75);border-top-color:rgba(255,205,130,.85);background:linear-gradient(90deg,rgba(110,50,5,.72),rgba(215,115,25,.34) 28%,rgba(255,165,55,.28) 62%,rgba(105,45,5,.75));box-shadow:0 0 7px rgba(255,140,40,.22),inset 0 -10px 12px rgba(255,140,30,.35),inset 0 2px 0 rgba(255,215,150,.45)}
+.bau .stab{left:44%;width:12%;bottom:50%;height:35%;border-radius:2px 2px 1px 1px}
+.bau .stab.creme{background:linear-gradient(90deg,#8d7657,#f1e0bd 45%,#b39a72);box-shadow:inset 0 10px 8px -4px rgba(255,165,55,.8)}
+.bau .stab.rot{background:linear-gradient(90deg,#3c090c,#9a1f24 45%,#4c0d10);box-shadow:inset 0 10px 8px -4px rgba(255,140,60,.7)}
+.bau .stab.gruen{background:linear-gradient(90deg,#0d2416,#2c6140 45%,#102b1b);box-shadow:inset 0 10px 8px -4px rgba(255,160,60,.6)}
