@@ -24,7 +24,7 @@ function choose(u,add){if(!u)return;const info=()=>{const x={...(coverInfo.get(u
  else{picks.clear();picks.set(u,info())}
  showPicks()}
 function addPicked(){const where=$('s').value,added=[...picks].map(([u,x],i)=>{const k={id:Date.now()+i,t:x.t.trim()||'Buch '+(i+1),a:x.a.trim(),isbn:'',s:where,cover:u};if(x.reihe){k.reihe=x.reihe;k.band=x.band}return k});
- if(!added.length)return;for(const k of added){books.push(k);tidy(k)}if(tab>=0)tab=+where;unpick();save();$('dlg').close();draw();
+ if(!added.length)return;for(const k of added)shelve(k);if(tab>=0)tab=+where;unpick();save();$('dlg').close();draw();
  (async()=>{for(const k of added){await fill(k);await new Promise(r=>setTimeout(r,3000))}})()}
 {const res=$('res'),stop=()=>clearTimeout(holdTimer),at=e=>e.target.closest('button');
  res.addEventListener('pointerdown',e=>{const b=at(e);held=false;stop();if(!b||cur)return;holdAt=[e.clientX,e.clientY];holdTimer=setTimeout(()=>{held=true;choose(b.dataset.u,true);navigator.vibrate?.(30)},900)});
