@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=39">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -65,7 +65,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 39</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 40</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -77,6 +77,7 @@
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
 <script src="series.js?v=23b"></script>
+<script src="deko.js?v=40"></script>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Ungelesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -106,7 +107,7 @@ function draw(){
  const click=(el,k)=>{el.dataset.id=k.id;el.setAttribute('aria-label',k.t);el.onclick=()=>open(k);return el};
  const make=(u,i,r)=>{const k=u.k[0];
   if(u.m==='deko'&&k.deko==='leer'){const el=document.createElement('button');el.className='gap';el.setAttribute('aria-label','Lücke');el.style.width=u.w+'px';el.dataset.id=k.id;el.onclick=()=>{cur=k;$('dname').textContent='Lücke';$('de').showModal()};return el}
-  if(u.m==='deko'){const d=DEKO[k.deko]||DEKO.vase,name=k.deko==='foto'?'Eigene Deko':d[0],el=document.createElement('button');el.className='deko'+(k.deko!=='foto'&&d[2]?' glow':'');el.dataset.id=k.id;el.setAttribute('aria-label',name);el.style.width=u.w+'px';el.append(picture(k.deko==='foto'?k.img:thumb(d[1])));el.onclick=()=>{cur=k;$('dname').textContent=name;$('de').showModal()};return el}
+  if(u.m==='deko'){const d=DEKO[k.deko]||DEKO.vase,name=k.deko==='foto'?'Eigene Deko':d[0],el=document.createElement('button');el.className='deko'+(k.deko!=='foto'&&d[2]?' glow':'')+(k.deko!=='foto'&&d[3]?' hang':'');el.dataset.id=k.id;el.setAttribute('aria-label',name);el.style.width=u.w+'px';el.append(picture(k.deko==='foto'?k.img:thumb(d[1])));el.onclick=()=>{cur=k;$('dname').textContent=name;$('de').showModal()};return el}
   if(u.m==='cover'){const el=document.createElement('button');el.className='book cover';el.style.width=cov(k)+'px';el.style.height=(tall?high(k):Math.round(cw*1.52))+'px';if(k.cover)el.append(picture(k.cover));else{el.style.background=COLORS[hash(k.t)%6];const t=document.createElement('span');t.textContent=k.t;el.append(t)}return click(el,k)}
   if(u.m==='quer'){const box=document.createElement('div');box.className='stack';for(const b of u.k){const w=thick(b),h=high(b),el=document.createElement('button');el.className='lie';el.style.width=h+'px';el.style.height=w+'px';const sp=spine(b,'div',z,w,h);sp.style.width=w+'px';el.append(sp);box.prepend(click(el,b))}return box}
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
@@ -277,11 +278,12 @@ $('stop').onclick=()=>{stopScan();$('sstate').textContent=''};
 $('dlg').addEventListener('close',stopScan);
 $('close').onclick=()=>$('dlg').close();
 $('add').onclick=()=>open(null);
-const thumb=id=>'https://cdn.polyhaven.com/asset_img/thumbs/'+id+'.png?height=300';
+const thumb=id=>id.startsWith('data:')?id:'https://cdn.polyhaven.com/asset_img/thumbs/'+id+'.png?height=300';
 const DEKO={plant:['Topfpflanze','potted_plant_01'],fern:['Grünpflanze','potted_plant_02'],succ:['Kleine Pflanze','potted_plant_04'],vase:['Keramikvase','ceramic_vase_01'],tulip:['Antike Vase','antique_ceramic_vase_01'],jar:['Messingvase','brass_vase_01'],crystal:['Weiße Vase','ceramic_vase_03'],
 candle:['Kerzenleuchter','brass_candleholders',1],lantern:['Laterne','Lantern_01',1],lamp:['Schreibtischlampe','desk_lamp_arm_01',1],
 clock:['Wecker','alarm_clock_01'],cat:['Katzenfigur','concrete_cat_statue'],elephant:['Holzelefant','carved_wooden_elephant'],frame:['Bilderrahmen','fancy_picture_frame_01'],mug:['Messingkelche','brass_goblets']};
-const OLD={mantel:'clock',hour:'mug',globe:'jar',hang:'plant',stack:'frame'};for(const k of books)if(OLD[k.deko])k.deko=OLD[k.deko];
+Object.assign(DEKO,DEKO_EIGEN);
+const OLD={hour:'mug',globe:'jar',hang:'plant',stack:'frame'};for(const k of books)if(OLD[k.deko])k.deko=OLD[k.deko];
 const redraw=()=>{save();draw()};
 const addDeko=x=>{books.push({id:Date.now(),s:Math.max(tab,0),...x});$('dd').close();redraw()};
 {const b=document.createElement('button'),l=document.createElement('span');b.type='button';l.textContent='Lücke (leerer Platz)';b.append(l);b.onclick=()=>addDeko({deko:'leer'});$('pick').append(b)}
@@ -435,7 +437,7 @@ $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)re
  if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');if(d.reihen)localStorage.setItem(RKEY,JSON.stringify(d.reihen));light(d.licht||'');theme(d.design);setViews(d.ansichten,d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
 $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
 </script>
-<script src="look.js?v=37"></script>
+<script src="look.js?v=40"></script>
 <script src="multi.js?v=38"></script>
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
