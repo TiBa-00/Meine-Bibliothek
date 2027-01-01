@@ -1,5 +1,7 @@
 // design, book views per tab, book size, shelf lights; loaded after the script in index.html
-const THEMES={holz:['Dunkles Holz (Holzoptik)','#1c0f08','transparent','transparent','#3a2012','#23140b','#2a180d','#7d5636','#f6e7d0','#e3c29a','#e0a860','#221205'],
+const THEMES={nuss:['Nussbaum (dunkel)','#24150d','transparent','transparent','#3a2316','#24150d','#2b1a10','#7d5a42','#f6e7d0','#ddbd98','#dfa763','#221205'],
+ebenholz:['Ebenholz (fast schwarz)','#100b08','transparent','transparent','#221813','#17100c','#1c1410','#5c483a','#f1e6d8','#cbb49c','#d6a05c','#1c1006'],
+holz:['Dunkles Holz (Holzoptik)','#1c0f08','transparent','transparent','#3a2012','#23140b','#2a180d','#7d5636','#f6e7d0','#e3c29a','#e0a860','#221205'],
 abend:['Abendlicht (Bordeaux)','#1f0f12','#35191f','#2a1317','#5a3220','#2a1417','#2a1a1c','#7a5548','#f8ead6','#e8c79c','#f0b565','#2a1608'],
 wald:['Waldgrün','#10201a','#1d3a2e','#173026','#6a4526','#142a21','#182e25','#4f7562','#f2efdc','#c9d8b8','#e2bd6a','#1d1a08'],
 nacht:['Nachtblau','#0f1526','#1c2845','#172038','#4a3526','#161e35','#1a2440','#52648f','#eef0fa','#bcc7e6','#f2c879','#221a08'],
