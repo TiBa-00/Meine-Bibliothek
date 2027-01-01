@@ -155,3 +155,4 @@ dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}dialog::back
 .bau .ranke.r{aspect-ratio:400/1333;background-size:250% 100%;background-position:83% 0}
 .bau .topf{left:12%;right:12%;bottom:0;height:45%;background-size:100% auto;background-position:50% 100%;filter:sepia(.25) brightness(.9) drop-shadow(5px 4px 5px rgba(0,0,0,.5))}
 .shelf:not(.klein) .bau{height:96px}
+.shelf.mittel .deko{height:108px}
