@@ -22,10 +22,43 @@ function fold(label,list,max){const d=el('details','fold'),s=el('summary'),bar=e
  s.append(el('span','lab',label),bar,el('span','n',String(list.length)));d.append(s);
  if(list.length)d.append(...[...list].sort((a,b)=>de(a.t,b.t)).map(bookRow));else d.className+=' empty';return d}
 
+// books without a page count: type it in next to the book, or let the app look it up
+let pagesOpen=false,pagesBusy='';const pagesWanted=new Set(),pagesFound=new Set();
+const median=l=>l.sort((a,b)=>a-b)[Math.floor(l.length/2)];
+// German National Library: printed editions list their pages
+async function dnbPages(query,title){const r=await fetch('https://services.dnb.de/sru/dnb?version=1.1&operation=searchRetrieve&recordSchema=oai_dc&maximumRecords=50&query='+encodeURIComponent(query));if(!r.ok)return 0;
+ const hits=[];for(const rec of new DOMParser().parseFromString(await r.text(),'text/xml').getElementsByTagName('recordData')){
+  const all=tag=>[...rec.getElementsByTagName('*')].filter(e=>e.localName===tag).map(e=>e.textContent);
+  if(title&&!String(all('title')[0]||'').split(' / ')[0].split(/[.:;=–\[\]()]| - /).some(p=>norm(p)===title))continue;
+  const p=+(all('format').join(' ').match(/(\d+) (Seiten|S\.)/)||[])[1];if(p>40)hits.push(p)}
+ return hits.length?median(hits):0}
+async function findPages(b){const isbn=String(b.isbn||'').replace(/[^0-9]/g,''),title=clean(b.t||''),who=a=>a==='Unbekannter Autor'?'':a.split(/\s+/).pop(),last=who(author(b));
+ if(check(isbn))try{const p=await dnbPages('isbn='+isbn);if(p)return p}catch(e){}
+ const words=title.replace(/[^\p{L}\p{N} ]/gu,' ').trim().split(/\s+/).join(' ');
+ if(words)try{const p=await dnbPages('tit="'+words+'"'+(last?' and per="'+last+'"':''),norm(title));if(p)return p}catch(e){}
+ if(title)try{const d=await get('https://openlibrary.org/search.json?limit=5&fields=number_of_pages_median,title&title='+encodeURIComponent(title)+(last?'&author='+encodeURIComponent(last):'')),x=(d.docs||[]).find(x=>x.number_of_pages_median>40);if(x)return x.number_of_pages_median}catch(e){}
+ return 0}
+async function searchPages(list){if(pagesBusy)return;let found=0,i=0;
+ for(const b of list){if(+b.pt)continue;pagesBusy='Suche '+(++i)+' von '+list.filter(x=>!+x.pt||pagesFound.has(x.id)).length+' …';const note=$('pagesnote');if(note)note.textContent=pagesBusy;
+  const p=await findPages(b);if(p&&!+b.pt){b.pt=String(p);pagesFound.add(b.id);found++;save()}
+  await new Promise(r=>setTimeout(r,700))}
+ pagesBusy='';const rest=list.filter(b=>!+b.pt).length;
+ if($('dst').open&&spage==='over'){const at=$('dst').scrollTop;report();$('dst').scrollTop=at;$('pagesnote').textContent=found+' gefunden, '+rest+(rest===1?' fehlt':' fehlen')+' noch. Bitte kurz prüfen.'}}
+function pageList(box,read){for(const b of read)if(!+b.pt)pagesWanted.add(b.id);
+ const list=read.filter(b=>pagesWanted.has(b.id)).sort((a,b)=>de(a.t,b.t)),missing=()=>read.filter(b=>!+b.pt).length;if(!list.length)return;
+ const d=el('details','fold pages'),s=el('summary','',''),title=()=>{s.textContent=missing()?howMany(missing())+' ohne Seitenzahl – hier eintragen':'Alle Seitenzahlen eingetragen'};title();d.open=pagesOpen;d.ontoggle=()=>{pagesOpen=d.open};
+ const find=el('button','on','🔎 Im Netz suchen'),note=el('p','hint',pagesBusy);find.type='button';note.id='pagesnote';find.onclick=()=>searchPages(list);
+ d.append(s,find,note,...list.map(b=>{const row=el('label','prow'),txt=el('span','info'),inp=el('input');
+  txt.append(el('b','',b.t),el('span','',author(b)));if(pagesFound.has(b.id))txt.append(el('span','small','aus dem Netz'));
+  inp.type='number';inp.inputMode='numeric';inp.min=1;inp.placeholder='Seiten';inp.value=+b.pt||'';inp.setAttribute('aria-label','Seitenzahl '+b.t);
+  inp.onchange=()=>{const v=Math.round(+inp.value);b.pt=v>0?String(v):'';pagesFound.delete(b.id);save();title();const t=$('stat').querySelectorAll('.tile b')[2];if(t)t.textContent=num(pagesOf(read))};
+  row.append(txt,inp);return row}));
+ box.append(d)}
+
 function overview(box,read){
  const year=today().slice(0,4),rated=read.filter(b=>rating(b)!=null),tiles=el('div','tiles');
  for(const [big,small] of [[num(read.length),'gelesen'],[num(read.filter(b=>String(b.fertig||'').startsWith(year)).length),'in '+year],[num(pagesOf(read)),'Seiten'],[rated.length?(rated.reduce((a,b)=>a+rating(b),0)/rated.length).toFixed(1).replace('.',','):'–','Ø Sterne']]){const t=el('div','tile');t.append(el('b','',big),el('span','',small));tiles.append(t)}
- box.append(tiles,el('h3','','Nach Sternen'));
+ box.append(tiles);pageList(box,read);box.append(el('h3','','Nach Sternen'));
  const values=[...new Set([5,4,3,2,1,...rated.map(rating)])].sort((a,b)=>b-a),groups=values.map(v=>rated.filter(b=>rating(b)===v)),none=read.filter(b=>rating(b)==null),top=Math.max(1,none.length,...groups.map(g=>g.length));
  values.forEach((v,i)=>box.append(fold(starText(v),groups[i],top)));if(none.length)box.append(fold('ohne',none,top));
  const dated=read.filter(b=>b.fertig),years=[...new Set(dated.map(b=>b.fertig.slice(0,4)))].sort().reverse();
@@ -33,8 +66,7 @@ function overview(box,read){
   box.append(el('h3','',y+': '+howMany(l.length)+(pagesOf(l)?' · '+num(pagesOf(l))+' Seiten':'')));
   months.forEach((m,i)=>{if(m.length)box.append(fold(month(i+1),m,most))})}
  const undated=read.filter(b=>!b.fertig);
- if(undated.length){box.append(el('h3','','Ohne Lesedatum'),fold('Bücher',undated,undated.length),el('p','hint','Tippe ein Buch an und trag das Datum ein, dann erscheint es beim Monat.'))}
- const noPages=read.filter(b=>!+b.pt).length;if(noPages)box.append(el('p','hint',howMany(noPages)+' ohne Seitenzahl'))}
+ if(undated.length){box.append(el('h3','','Ohne Lesedatum'),fold('Bücher',undated,undated.length),el('p','hint','Tippe ein Buch an und trag das Datum ein, dann erscheint es beim Monat.'))}}
 
 function pick(label,value,options,change){const w=el('label','pick2',label),s=el('select');for(const [v,t] of options)s.add(new Option(t,v));s.value=value;s.onchange=()=>change(s.value);w.append(s);return w}
 function bookList(box,all){
