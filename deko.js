@@ -25,3 +25,21 @@ const DEKO_BAU=(()=>{
    vine('l','left:-14%;top:55%;height:118%;transform:scaleY(-1) rotate(4deg)'),vine('r','right:-2%;top:58%;height:80%;transform:scaleY(-1) rotate(-6deg)'),vine('r','left:30%;top:50%;height:46%;transform:scaleY(-1) rotate(8deg)'),
    vine('l','left:14%;bottom:42%;height:30%;transform:rotate(-14deg)'))};
 })();
+// rows: a marker ('umbruch') starts a new shelf. What no longer fits moves down to the next shelf, nothing moves up.
+function inRows(units,max){const parts=[[]];for(const u of units)u.m==='umbruch'?parts.push([]):parts.at(-1).push(u);
+ const rows=[];let rest=[];
+ for(let i=0;i<parts.length||rest.length;i++){const q=rest.concat(parts[i]||[]),row=[];let used=0;
+  while(q.length&&(!row.length||used+q[0].w+3<=max+3)){used+=q[0].w+3;row.push(q.shift())}
+  rows.push(row);rest=q}
+ return rows}
+// remember which shelf everything stands on, so books never slide up by themselves
+function pin(rows){if(tab<0)return;
+ const key=[size,stand[tab],Math.min(innerWidth,700)].join();let old='';try{old=localStorage.getItem('bib-raster')||''}catch(e){}
+ // another view or screen width only shows the overflow, it is kept only once something is moved there
+ const saved=old?JSON.parse(old):{};if(!sorting&&saved[tab]&&saved[tab]!==key)return;
+ const print=()=>books.map(b=>b.deko==='umbruch'?'|'+b.s:b.id).join(),was=print(),mine=b=>b.deko==='umbruch'&&String(b.s)===String(tab),marks=books.filter(mine);
+ books=books.filter(b=>!mine(b));let prev=0,n=0;
+ rows.forEach((row,r)=>{if(!row.length||r===prev)return;const at=books.indexOf(row[0].k[0]);if(at<0)return;
+  const add=[];while(prev<r){add.push(marks[n++]||{id:Date.now()+n+Math.random(),deko:'umbruch',s:String(tab)});prev++}books.splice(at,0,...add)});
+ if(print()!==was)save();
+ saved[tab]=key;try{localStorage.setItem('bib-raster',JSON.stringify(saved))}catch(e){}}
