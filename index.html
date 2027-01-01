@@ -37,7 +37,7 @@
 <div class="row"><button type="button" id="paste">📋 Kopiertes Bild einfügen</button></div><input type="text" id="pfield" placeholder="oder hier lange drücken → Einsetzen" aria-label="Bild einsetzen" inputmode="none"><p class="hint" id="pmsg" aria-live="polite"></p>
 <input type="file" id="sfile" accept="image/*" aria-label="Foto vom Buchrücken" hidden>
 <div id="sbox" hidden><p class="hint">Zieh den Rahmen an den Ecken genau um den Buchrücken.</p><div id="swrap"><canvas id="sphoto"></canvas><div id="sframe"><i data-c="lt"></i><i data-c="rt"></i><i data-c="lb"></i><i data-c="rb"></i></div></div><p class="hint">So steht er im Regal:</p><canvas id="sprev"></canvas><div class="row"><button type="button" id="sdrop">Foto verwerfen</button></div><p class="hint" id="smsg" aria-live="polite"></p></div>
-<div id="viewrow"><label for="ansicht">Dieses Buch zeigen als</label><select id="ansicht"><option value="">Wie alle anderen</option><option value="ruecken">Buchrücken</option><option value="schraeg">Schräg, mit Cover</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select></div>
+<div id="viewrow"><label for="ansicht">Dieses Buch zeigen als</label><select id="ansicht"><option value="">Wie der Reiter</option><option value="ruecken">Buchrücken</option><option value="schraeg">Schräg, mit Cover</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select></div>
 <div id="ausschnitt"><label>Bild auf dem Rücken: tippe im Cover auf eine Stelle ohne Schrift</label><div id="wahl"><img id="wimg" alt="Cover"><i id="rahmen"></i></div><label class="check"><input type="checkbox" id="ohne"> Ohne Bild, nur die Farben vom Cover</label></div>
 <div id="shelfrow"><label for="s">Regal</label><select id="s"></select></div>
 <details id="more"><summary>Mehr Angaben und eigenes Foto</summary><div id="shelfslot"></div>
@@ -56,7 +56,7 @@
 </details>
 <div class="row" style="padding-top:14px"><button class="on">Speichern</button><button type="button" id="close">Abbrechen</button><button type="button" id="del">Löschen</button></div>
 </form></dialog>
-<dialog id="dv"><h1>Ansicht der Bücher</h1><label for="stand">Alle Bücher zeigen als</label><select id="stand"><option value="schraeg">Schräg, mit Cover</option><option value="gerade">Buchrücken gerade</option><option value="lean">Buchrücken angelehnt</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select><label for="size">Buchgröße</label><select id="size"><option value="klein">Klein (10 pro Reihe, 5 Regalböden)</option><option value="mittel">Mittel</option><option value="gross">Groß</option></select><p class="hint">Einzelnes Buch anders stellen: Buch antippen.</p><div class="row" style="padding-top:12px"><button type="button" data-x class="on">Fertig</button></div></dialog>
+<dialog id="dv"><h1>Ansicht der Bücher</h1><label for="stand0">Gelesen</label><select id="stand0"><option value="schraeg">Schräg, mit Cover</option><option value="gerade">Buchrücken gerade</option><option value="lean">Buchrücken angelehnt</option><option value="quer">Quer liegend</option><option value="cover">Cover von vorne</option></select><label for="stand1">Ungelesen</label><select id="stand1"></select><label for="stand2">Wunschliste</label><select id="stand2"></select><p class="hint">„Alle“ zeigt immer die Cover von vorne.</p><label for="size">Buchgröße</label><select id="size"><option value="klein">Klein (10 pro Reihe, 5 Regalböden)</option><option value="mittel">Mittel</option><option value="gross">Groß</option></select><p class="hint">Einzelnes Buch anders stellen: Buch antippen.</p><div class="row" style="padding-top:12px"><button type="button" data-x class="on">Fertig</button></div></dialog>
 <dialog id="dst"><h1>Auswertung</h1><div id="stat"></div><div class="row" style="padding-top:12px"><button type="button" data-x class="on">Fertig</button></div></dialog>
 <dialog id="drow"><h1>Reihe fotografieren</h1><p class="hint">Bücher nebeneinander, Rücken gerade von vorn, gutes Licht.</p><input type="file" id="rfile" accept="image/*" aria-label="Foto der Buchreihe">
 <div id="rbox" hidden><label for="rn">Wie viele Bücher sind auf dem Foto?</label><input type="number" id="rn" min="1" max="20" value="5">
@@ -67,7 +67,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0)</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 31.12.2026, Version 36</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 37</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -97,8 +97,8 @@ function draw(){
  let H=0;if(small){const top=$('shelves').getBoundingClientRect().top+scrollY,low=innerHeight-$('nav').getBoundingClientRect().top+4;H=Math.max(56,Math.min(112,Math.floor((innerHeight-top-low)/5)-28))}
  $('shelves').style.setProperty('--h',H+'px');
  const high=k=>small?Math.round(H*spineHeight(k)/174):Math.round(spineHeight(k)*z),thick=k=>k.spine?wide(k):small?Math.round(22*thickness(k)):Math.round(spineWidth(k)*z),wide=k=>k.spine?Math.max(10,Math.min(small?Math.round(cw*1.3):60,Math.round(high(k)*(k.sr||(k.sw||40)/165)))):small?Math.round(cw*thickness(k)):Math.round(spineWidth(k)*z);
- const modeOf=k=>{const v=k.ansicht||stand;return v==='schraeg'&&!k.cover?'ruecken':v};
- const units=[],tall=stand!=='cover'||list.some(k=>!k.deko&&modeOf(k)!=='cover'),cov=k=>tall?Math.round(high(k)/1.52):cw;
+ const modeOf=k=>{const v=tab<0?'cover':k.ansicht||stand[tab];return v==='schraeg'&&!k.cover?'ruecken':v};
+ const units=[],tall=tab>=0&&stand[tab]!=='cover'||list.some(k=>!k.deko&&modeOf(k)!=='cover'),cov=k=>tall?Math.round(high(k)/1.52):cw;
  for(const k of list){if(k.deko==='umbruch'){units.push({m:'umbruch',k:[k],w:0});continue}if(k.deko){units.push({m:'deko',k:[k],w:k.deko==='leer'?k.w||cw:small?Math.round(cw*1.5):Math.round(80*z)});continue}
   const m=modeOf(k),h=high(k),t=thick(k);
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
@@ -424,43 +424,17 @@ async function recognise(n){if(!rimg||!$('drow').open)return;const h=rimg.height
 document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
 document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{const same=books.filter(x=>tab<0||x.s==cur.s),o=same[same.indexOf(cur)+ +b.dataset.m];if(!o)return;const i=books.indexOf(cur),j=books.indexOf(o);books[i]=o;books[j]=cur;redraw()});
 $('ddel').onclick=()=>{books=books.filter(x=>x!==cur);$('de').close();redraw()};
-const THEMES={holz:['Dunkles Holz (Holzoptik)','#1c0f08','transparent','transparent','#3a2012','#23140b','#2a180d','#7d5636','#f6e7d0','#e3c29a','#e0a860','#221205'],
-abend:['Abendlicht (Bordeaux)','#1f0f12','#35191f','#2a1317','#5a3220','#2a1417','#2a1a1c','#7a5548','#f8ead6','#e8c79c','#f0b565','#2a1608'],
-wald:['Waldgrün','#10201a','#1d3a2e','#173026','#6a4526','#142a21','#182e25','#4f7562','#f2efdc','#c9d8b8','#e2bd6a','#1d1a08'],
-nacht:['Nachtblau','#0f1526','#1c2845','#172038','#4a3526','#161e35','#1a2440','#52648f','#eef0fa','#bcc7e6','#f2c879','#221a08'],
-rose:['Rosé','#f3dcdc','#e9c4c6','#eed0d1','#a8704f','#fbecea','#fbecea','#c99296','#3d1f24','#7a4a50','#b4536a','#ffffff'],
-creme:['Helles Holz','#efe6d3','#e2d5ba','#e8ddc6','#b88a55','#f8f1e2','#f8f1e2','#bda27c','#35271a','#705a40','#7a5230','#ffffff'],
-schwarz:['Schwarz','#0c0b0b','#1a1818','#141212','#2e2420','#181515','#1c1919','#55494a','#f3eee9','#c9bfb8','#d9a441','#1c1400']};
-let th='abend';
-const theme=v=>{th=THEMES[v]?v:'abend';['bg','p1','p2','wood','panel','dlg','line','text','hint','acc','on'].forEach((n,i)=>document.documentElement.style.setProperty('--'+n,THEMES[th][i+1]));document.documentElement.dataset.theme=th;document.querySelector('meta[name=theme-color]').content=THEMES[th][1];$('theme').value=th;try{localStorage.setItem('bib-design',th)}catch(e){}};
-for(const [k,v] of Object.entries(THEMES))$('theme').add(new Option(v[0],k));
-let tv='';try{tv=localStorage.getItem('bib-design')}catch(e){}theme(tv);
-$('theme').onchange=e=>theme(e.target.value);
-let stand='schraeg';try{stand=localStorage.getItem('bib-stellung')||stand}catch(e){}
-const setStand=v=>{stand=['schraeg','lean','gerade','quer','cover'].includes(v)?v:'schraeg';$('stand').value=stand;try{localStorage.setItem('bib-stellung',stand)}catch(e){}};setStand(stand);
-$('stand').onchange=e=>{setStand(e.target.value);draw()};
-let size='klein';try{size=localStorage.getItem('bib-groesse2')||size}catch(e){}
-const setSize=v=>{size=['klein','mittel','gross'].includes(v)?v:'klein';$('size').value=size;try{localStorage.setItem('bib-groesse2',size)}catch(e){}};setSize(size);
-$('oview').onclick=()=>{$('dm').close();$('dv').showModal()};
-$('size').onchange=e=>{setSize(e.target.value);draw()};
 const sub=(id,fn)=>$(id).onclick=()=>{$('dm').close();fn()};
-$('menu').onclick=()=>$('dm').showModal();
-sub('adddeko',()=>$('dd').showModal());sub('odes',()=>$('dt').showModal());sub('oser',seriesPage);
-const SET='bib-licht';
-const light=v=>{document.body.className=v;$('lights').value=v;try{localStorage.setItem(SET,v)}catch(e){}};
-let lv='';try{lv=localStorage.getItem(SET)||''}catch(e){}light(lv);
-$('lights').onchange=e=>light(e.target.value);
 sub('obak',()=>{$('bmsg').textContent='';$('ds').showModal()});
 function lastSave(){let d=null;try{d=localStorage.getItem('bib-gesichert')}catch(e){}$('last').textContent=d?'Letzte Sicherung: '+new Date(d).toLocaleDateString('de-DE'):'Noch nie gesichert.'}
 lastSave();
-$('exp').onclick=async()=>{const name='bibliothek-sicherung-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'meine-bibliothek',books,licht:$('lights').value,design:th,stellung:stand,groesse:size,reihen:ownSeries()})],name,{type:'application/json'});
+$('exp').onclick=async()=>{const name='bibliothek-sicherung-'+new Date().toISOString().slice(0,10)+'.json',file=new File([JSON.stringify({app:'meine-bibliothek',books,licht:$('lights').value,design:th,stellung:stand[0],ansichten:stand,groesse:size,reihen:ownSeries()})],name,{type:'application/json'});
  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]})}else{const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click()}try{localStorage.setItem('bib-gesichert',new Date().toISOString())}catch(e){}lastSave();$('bmsg').textContent='Sicherung erstellt.'}catch(e){$('bmsg').textContent='Nicht gespeichert.'}};
 $('imp').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!Array.isArray(d.books))throw 0;if(d.app==='buecherpaket'){$('bmsg').textContent='Das ist ein Bücherpaket. Lade es im Menü über „Bücherpaket laden“.';return}
- if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');if(d.reihen)localStorage.setItem(RKEY,JSON.stringify(d.reihen));light(d.licht||'');theme(d.design);setStand(d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
+ if(!confirm('Aktuellen Stand durch die Sicherung ersetzen?'))return;books=d.books.filter(x=>x&&typeof x==='object');if(d.reihen)localStorage.setItem(RKEY,JSON.stringify(d.reihen));light(d.licht||'');theme(d.design);setViews(d.ansichten,d.stellung);setSize(d.groesse);redraw();$('bmsg').textContent='Wiederhergestellt.'}catch(x){$('bmsg').textContent='Das ist keine gültige Sicherung.'}};
 $('upd').onclick=()=>location.replace(location.pathname+'?v='+Date.now());
-addEventListener('resize',draw);
-draw();
 </script>
+<script src="look.js?v=37"></script>
 <script src="multi.js?v=30"></script>
 <script src="spine.js?v=27"></script>
 <script src="own.js?v=25"></script>
