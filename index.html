@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Bibliothek">
 <meta name="theme-color" content="#1f0f12">
-<link rel="stylesheet" href="style.css?v=47">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 <header><button id="menu" aria-label="Menü">⋮</button><h1>Meine Bibliothek</h1><div style="display:flex;gap:8px"><button id="sort" aria-label="Bücher verschieben">⇄</button><button id="add" class="on" aria-label="Neues Buch">+</button></div></header>
@@ -65,7 +65,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0). Efeu: Tobias Rütten (CC BY-SA 2.5), Kerze: William Warby / Perquirius (CC BY 2.0), Wikimedia Commons.</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 47</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 49</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -77,7 +77,7 @@
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
 <script src="series.js?v=23b"></script>
-<script src="deko.js?v=45"></script>
+<script src="deko.js?v=48"></script>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Ungelesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -103,7 +103,7 @@ function draw(){
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
   else units.push({m,k:[k],w:m==='cover'?cov(k):m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
  for(const u of units){if(u.m==='umbruch'){rows.push([]);used=0;continue}const w=u.w+3;if(used+w>max+3&&used){rows.push([]);used=0}rows.at(-1).push(u);used+=w}
- while(rows.length<(small?5:3))rows.push([]);
+ while(rows.length<(tab===0?6:small?5:3))rows.push([]);
  const click=(el,k)=>{el.dataset.id=k.id;el.setAttribute('aria-label',k.t);el.onclick=()=>open(k);return el};
  const make=(u,i,r)=>{const k=u.k[0];
   if(u.m==='deko'&&k.deko==='leer'){const el=document.createElement('button');el.className='gap';el.setAttribute('aria-label','Lücke');el.style.width=u.w+'px';el.dataset.id=k.id;el.onclick=()=>{cur=k;$('dname').textContent='Lücke';$('de').showModal()};return el}
