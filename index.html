@@ -65,7 +65,7 @@
 <p class="hint" id="rmsg"></p><div class="row" style="padding-top:12px"><button type="button" id="rsave" class="on" hidden>Ins Regal stellen</button><button type="button" data-x>Abbrechen</button></div></dialog>
 <dialog id="dd"><p class="hint">Was soll ins Regal?</p><div id="pick"></div><label for="own">Eigenes Foto als Deko</label><input type="file" id="own" accept="image/*"><p class="hint">Am iPhone in der Fotos-App lange auf den Gegenstand tippen, „Teilen“ und als Bild sichern. Dann ist der Hintergrund weg.</p><p class="hint">Deko-Bilder: Poly Haven (CC0). Efeu: Tobias Rütten (CC BY-SA 2.5), Kerze: William Warby / Perquirius (CC BY 2.0), Wikimedia Commons.</p><div class="row" style="padding-top:12px"><button type="button" data-x>Schließen</button></div></dialog>
 <dialog id="de"><p class="hint" id="dname"></p><div class="row"><button type="button" data-m="-1">← nach links</button><button type="button" data-m="1">nach rechts →</button></div><div class="row" style="padding-top:12px"><button type="button" id="ddel">Entfernen</button><button type="button" data-x class="on">Fertig</button></div></dialog>
-<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 49</p></dialog>
+<dialog id="dm"><div class="list"><button type="button" id="obak" class="on">💾 Daten sichern</button><button type="button" id="orow">Buchreihe fotografieren</button><button type="button" id="adddeko">Deko hinzufügen</button><button type="button" id="oview">Ansicht der Bücher</button><button type="button" id="ostat">Auswertung</button><button type="button" id="odes">Design ändern</button><button type="button" id="oser">Buchreihen</button><button type="button" id="upd">App aktualisieren</button><button type="button" data-x class="on">Schließen</button></div><p class="hint">Stand: 01.01.2027, Version 50</p></dialog>
 <dialog id="dt"><h1>Design</h1><label for="theme">Farben</label><select id="theme"></select>
 
 <label for="lights">Licht im Regal</label><select id="lights"><option value="">Lichterkette</option><option value="blumen">Blumenlichter</option><option value="aus">ohne</option></select>
@@ -77,7 +77,7 @@
 <label for="imp">Sicherung wiederherstellen</label><input type="file" id="imp" accept=".json,application/json">
 <div class="row" style="padding-top:14px"><button type="button" data-x>Schließen</button></div><p class="hint" id="bmsg" aria-live="polite"></p></dialog>
 <script src="series.js?v=23b"></script>
-<script src="deko.js?v=48"></script>
+<script src="deko.js?v=50"></script>
 <script>
 const $=id=>document.getElementById(id),TABS=['Gelesen','Ungelesen','Wunschliste'],KEY='bib-v1';
 const SAMPLES=[];
@@ -89,7 +89,7 @@ TABS.forEach((n,i)=>$('s').add(new Option(n,i)));
 
 function draw(){
  $('nav').replaceChildren(...[0,1,2,-1].map(i=>{const b=document.createElement('button');b.textContent=i<0?'Alle':TABS[i];if(i===tab)b.className='on';b.onclick=()=>{tab=i;picked=null;draw()};return b}));
- const list=books.filter(onTab),max=Math.min(innerWidth,700)-24,rows=[[]];let used=0;
+ const list=books.filter(onTab),max=Math.min(innerWidth,700)-24;
  const all=books.filter(b=>!b.deko),n=i=>all.filter(b=>b.s==i).length,pages=all.reduce((a,b)=>a+(b.s==0?+b.pt||0:+b.p||0),0);
  $('sum').hidden=tab>=0;$('sum').textContent=tab<0?`${all.length} Bücher · ${n(0)} gelesen · ${n(1)} ungelesen · ${n(2)} Wunschliste`+(pages?` · ${pages} Seiten gelesen`:''):'';
  const small=size==='klein',z=size==='gross'?1:.62,cw=size==='gross'?104:size==='mittel'?64:Math.max(24,Math.min(40,Math.floor((max-27)/10)));
@@ -102,7 +102,7 @@ function draw(){
   const m=modeOf(k),h=high(k),t=thick(k);
   if(m==='quer'){const last=units.at(-1);if(last&&last.m==='quer'&&last.sum+t<=(small?H:175*z)){last.k.push(k);last.sum+=t;last.w=Math.max(last.w,h)}else units.push({m,k:[k],w:h,sum:t})}
   else units.push({m,k:[k],w:m==='cover'?cov(k):m==='schraeg'?(small?wide(k):wide(k)+Math.round(44*z)+4):wide(k)+(m==='lean'?(small?3:8):0)})}
- for(const u of units){if(u.m==='umbruch'){rows.push([]);used=0;continue}const w=u.w+3;if(used+w>max+3&&used){rows.push([]);used=0}rows.at(-1).push(u);used+=w}
+ const rows=inRows(units,max);
  while(rows.length<(tab===0?6:small?5:3))rows.push([]);
  const click=(el,k)=>{el.dataset.id=k.id;el.setAttribute('aria-label',k.t);el.onclick=()=>open(k);return el};
  const make=(u,i,r)=>{const k=u.k[0];
@@ -113,7 +113,7 @@ function draw(){
   if(u.m==='schraeg'){const el=document.createElement('button');el.className='iso';const f=picture(k.cover),fw=small?6:Math.round(44*z);f.className='face';f.style.height=high(k)+'px';f.style.width=fw+'px';el.append(spine(k,'div',z,small?wide(k)-fw:0,high(k)),f);return click(el,k)}
   const el=spine(k,'button',z,wide(k),high(k));if(u.m==='lean'&&i&&(i%3===2||i===r.length-1&&i%3===1))el.classList.add('lean');return click(el,k)};
  $('shelves').replaceChildren(...rows.map(r=>{const sh=document.createElement('div');sh.className='shelf '+size;let free=max-r.reduce((a,u)=>a+u.w+3,0);
-  r.forEach((u,i)=>{const el=make(u,i,r),x=u.m==='deko'?Math.max(0,Math.min(+u.k[0].x||0,free)):0;if(x){el.style.marginLeft=x+'px';free-=x}sh.append(el)});return sh}));if(sorting)arrange();$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'));$('left').hidden=$('right').hidden=!books.find(b=>b.id==picked)?.deko;gapbar()}
+  r.forEach((u,i)=>{const el=make(u,i,r),x=u.m==='deko'?Math.max(0,Math.min(+u.k[0].x||0,free)):0;if(x){el.style.marginLeft=x+'px';free-=x}sh.append(el)});return sh}));if(sorting)arrange();pin(rows);$('movebar').hidden=!(sorting&&picked&&$('shelves').querySelector('.picked'));$('left').hidden=$('right').hidden=!books.find(b=>b.id==picked)?.deko;gapbar()}
 const CX=10,CY=93;
 const COLORS=['#6e1f1f','#1f3f5a','#2f4a2a','#4a2a55','#7a5220','#23232b'];
 const hash=x=>[...String(x)].reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,7);
@@ -336,6 +336,8 @@ function drop(id,at,left){if(!at)return;const a=books.find(b=>b.id==id),t=at.clo
    if(next?.deko&&next.x)next.x=Math.max(0,next.x-a.x-w-3);
    books.splice(books.indexOf(near)+(k?1:0),0,a);cleanup();save();return}
   a.x=Math.max(0,Math.round(left-$('shelves').children[r].getBoundingClientRect().left-12))}
+ // full shelf: the moved book goes in front of the last one, which then moves down
+ const end=!free&&(rows[r]||[]).at(-1);if(end&&end.getBoundingClientRect().right+w+3>$('shelves').children[r].getBoundingClientRect().right-12){books.splice(books.findIndex(b=>b.id==end.dataset.id),0,a);cleanup();save();return}
  let L=r;while(L>=0&&!(rows[L]||[]).length)L--;
  const last=L>=0?books.find(b=>b.id==rows[L].at(-1).dataset.id):null;
  if(tab<0&&a.deko==='umbruch'){books=before;return}
@@ -401,8 +403,8 @@ function label(k){if(k.deko)return;for(const s of KNOWN){const i=s.titles.findIn
 // „Gelesen“ is never sorted automatically: an arriving book goes right behind the last one there
 function toEnd(k){if(String(k.s)!=='0')return;books.splice(books.indexOf(k),1);let i=books.length-1;while(i>=0&&(books[i].deko||String(books[i].s)!=='0'))i--;books.splice(i<0?books.length:i+1,0,k)}
 function shelve(k){books.push(k);tidy(k);toEnd(k)}
-function tidy(k){label(k);if(!k.reihe||String(k.s)==='0')return;const key=norm(k.reihe),m=books.filter(b=>!b.deko&&b.reihe&&norm(b.reihe)===key&&String(b.s)===String(k.s));if(m.length<2)return;
- const at=books.indexOf(m[0]),sorted=[...m].sort((a,b)=>(+a.band||999)-(+b.band||999));books=books.filter(b=>!m.includes(b));books.splice(at,0,...sorted)}
+// no automatic sorting: books stay where they were put
+function tidy(k){label(k)}
 try{if(!localStorage.getItem('bib-sortiert')){books.forEach(label);for(const k of [...books])if(!k.deko)tidy(k);save();localStorage.setItem('bib-sortiert','1');draw()}}catch(e){}
 try{if(!localStorage.getItem('bib-sortiert2')){const l=books.filter(k=>!k.deko&&lastName(k.a)==='carter');l.forEach(label);l.forEach(tidy);save();localStorage.setItem('bib-sortiert2','1');draw()}}catch(e){}
 let ocr=null,ocrRun=0,timer=0;const seen=new Map();
