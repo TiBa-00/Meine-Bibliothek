@@ -20,7 +20,7 @@ function bookRow(b){const row=el('button','brow');row.type='button';const src=b.
 // a line with a bar that unfolds to its books
 function fold(label,list,max){const d=el('details','fold'),s=el('summary'),bar=el('span','bar'),fill=el('i');fill.style.width=(max?list.length/max*100:0)+'%';bar.append(fill);
  s.append(el('span','lab',label),bar,el('span','n',String(list.length)));d.append(s);
- if(list.length)d.append(...[...list].sort((a,b)=>de(a.t,b.t)).map(bookRow));else d.className+=' empty';return d}
+ if(list.length)d.append(...[...list].sort((a,b)=>de(b.fertig||'',a.fertig||'')||de(a.t,b.t)).map(bookRow));else d.className+=' empty';return d}
 
 // books without a page count: type it in next to the book, or let the app look it up
 let pagesOpen=false,pagesBusy='';const pagesWanted=new Set(),pagesFound=new Set();
